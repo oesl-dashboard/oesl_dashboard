@@ -248,7 +248,7 @@ function migrate(p){if(!Array.isArray(p.updates)){const txt=p.detail||p.note||'N
 let S={projects:JSON.parse(JSON.stringify(SEED)),history:[]};
 S.projects.forEach(migrate);
 /* ---------- shared storage: private GitHub repository ---------- */
-let GH=null,LAST={},SHA={},CACHE={},later=null,wt=null,busy=Promise.resolve(),pend=false,UN={},ME=null,ETAG=null,loaded=false,poll=null;
+let GH=null,LAST={},SHA={},CACHE={},later=null,wt=null,busy=Promise.resolve(),pend=false,UN={},ME=null,ETAG=null,loaded=false,poll=null,cfgDirty=false;
 const LSK='oesl_gh_v1',CSK='oesl_cache_v1';
 try{CACHE=JSON.parse(localStorage.getItem(CSK)||'{}')}catch(e){CACHE={}}
 const saveCache=()=>{try{localStorage.setItem(CSK,JSON.stringify(CACHE))}catch(e){CACHE={}}};
@@ -263,23 +263,41 @@ async function ghf(path,o={}){const h={'Authorization':'Bearer '+GH.token,'Accep
  return fetch('https://api.github.com'+path,{method:o.m||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'})}
 async function ghErr(r){let m=String(r.status);try{m=(await r.json()).message||m}catch(e){}const e=new Error(m);e.status=r.status;return e}
 const b64=async blob=>{const u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
-async function putFile(path,c,msg){const body={message:msg,content:c};if(SHA[path])body.sha=SHA[path];const r=await ghf(R('/contents/'+encP(path)),{m:'PUT',body});if(!r.ok)throw await ghErr(r);const j=await r.json();SHA[path]=j.content.sha}
-async function delPath(path,msg){if(!SHA[path])return;const r=await ghf(R('/contents/'+encP(path)),{m:'DELETE',body:{message:msg,sha:SHA[path]}});if(!r.ok&&r.status!==404)throw await ghErr(r);delete SHA[path]}
-async function saveCfg(){try{await putFile('data/config.json',await b64(new Blob([JSON.stringify({svgd:SVGD,svgf:SVGF})])),'Update config ('+GH.login+')')}catch(e){}}
-function persist(msg){clearTimeout(wt);pend=true;setSaved('Saving…');wt=setTimeout(()=>{busy=busy.then(flushDb)},400);if(msg)toast(msg)}
+const q=fn=>{const r=busy.then(fn);busy=r.catch(()=>{});return r};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function putFile(path,c,msg){for(let a=0;a<4;a++){const body={message:msg,content:c};if(SHA[path])body.sha=SHA[path];const r=await ghf(R('/contents/'+encP(path)),{m:'PUT',body});if(r.ok){const j=await r.json();SHA[path]=j.content.sha;ETAG=null;return}if((r.status===409||r.status===422)&&a<3){await wait(900*(a+1));continue}throw await ghErr(r)}}
+async function commitFiles(items,msg){
+ const br=encodeURIComponent(GH.branch);
+ for(let a=0;a<4;a++){
+  const rf=await ghf(R('/git/ref/heads/'+br));if(!rf.ok)throw await ghErr(rf);
+  const head=(await rf.json()).object.sha;
+  const cm=await ghf(R('/git/commits/'+head));if(!cm.ok)throw await ghErr(cm);
+  const base=(await cm.json()).tree.sha;
+  const tr=await ghf(R('/git/trees'),{m:'POST',body:{base_tree:base,tree:items.map(i=>i.del?{path:i.path,mode:'100644',type:'blob',sha:null}:{path:i.path,mode:'100644',type:'blob',content:i.text})}});
+  if(!tr.ok)throw await ghErr(tr);
+  const nc=await ghf(R('/git/commits'),{m:'POST',body:{message:msg,tree:(await tr.json()).sha,parents:[head]}});if(!nc.ok)throw await ghErr(nc);
+  const up=await ghf(R('/git/refs/heads/'+br),{m:'PATCH',body:{sha:(await nc.json()).sha}});
+  if(up.ok){ETAG=null;return}
+  if(up.status!==422&&up.status!==409)throw await ghErr(up);
+  await wait(900*(a+1))}
+ const e=new Error('The repository changed while saving. Please try again.');e.status=409;throw e}
+async function delPath(path,msg){if(!SHA[path])return;await commitFiles([{path,del:true}],msg);delete SHA[path]}
+function saveCfg(){cfgDirty=true}
+function persist(msg){clearTimeout(wt);pend=true;setSaved('Saving…');wt=setTimeout(()=>{q(flushDb)},400);if(msg)toast(msg)}
 async function flushDb(){
  if(!GH){pend=false;setSaved('Not connected: changes are not shared',1);return}
  if(!GH.write){pend=false;setSaved('View only: you cannot edit',1);toast('You only have read access to the data repository');return}
- const now=new Set(S.projects.map(p=>p.sn)),ops=[];
- S.projects.forEach(p=>{const j=sPj(p);if(LAST[p.sn]!==j)ops.push([p,j])});
+ const now=new Set(S.projects.map(p=>p.sn)),items=[],sent=[],pp=k=>'data/projects/p'+k+'.json';
+ if(cfgDirty)items.push({path:'data/config.json',text:JSON.stringify({svgd:SVGD,svgf:SVGF})});
+ S.projects.forEach(p=>{const j=sPj(p);if(LAST[p.sn]!==j){items.push({path:pp(p.sn),text:j});sent.push([p,j])}});
  const gone=Object.keys(LAST).filter(k=>!now.has(+k));
- try{
-  for(const [p,j] of ops){await putFile('data/projects/p'+p.sn+'.json',await b64(new Blob([j])),'Update '+(p.name||p.sn)+' ('+GH.login+')');LAST[p.sn]=j}
-  for(const k of gone){await delPath('data/projects/p'+k+'.json','Delete project '+k+' ('+GH.login+')');delete LAST[k]}
+ gone.forEach(k=>{if(SHA[pp(k)])items.push({path:pp(k),del:true})});
+ if(!items.length){gone.forEach(k=>delete LAST[k]);pend=false;setSaved('Saved · shared '+nowT());return}
+ const msg=sent.length===1&&items.length===1?'Update '+(sent[0][0].name||sent[0][0].sn)+' ('+GH.login+')':'Update '+items.length+' items ('+GH.login+')';
+ try{await commitFiles(items,msg);
+  sent.forEach(([p,j])=>{LAST[p.sn]=j;SHA[pp(p.sn)]='x'});gone.forEach(k=>{delete LAST[k];delete SHA[pp(k)]});cfgDirty=false;
   pend=false;setSaved('Saved · shared '+nowT())
- }catch(e){pend=false;
-  if(e.status===409||e.status===422){setSaved('Conflict: someone else changed data. Reloading…',1);toast('Someone else changed this data. Loading the latest version');await pull(true)}
-  else{setSaved('Not saved: '+(e.message||'error'),1);toast(e.status===403||e.status===404?'No write access to the data repository':'Could not save')}}}
+ }catch(e){pend=false;setSaved('Not saved: '+(e.message||'error'),1);toast(e.status===403||e.status===404?'No write access to the data repository':'Could not save: '+(e.message||'error'))}}
 async function fetchAll(force){
  const r=await ghf(R('/git/trees/'+encodeURIComponent(GH.branch)+'?recursive=1'),{etag:force?null:ETAG});
  if(r.status===304)return null;
@@ -500,8 +518,8 @@ function fixSvgf(){S.projects.forEach(p=>{const d=SVGF[p.name];if(d&&p.tr==null&
 const tick=()=>{$('#clk').textContent='🕒 '+new Date().toLocaleString('en-GB',{weekday:'short',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true})};tick();setInterval(tick,1000);
 
 /* ---------- file storage (private GitHub repository) ---------- */
-async function putBlob(p,id,r){if(r.blob.size>50*1048576)throw new Error('File too large (max 50 MB): '+r.name);const path='files/'+p.sn+'/'+id+'_'+safe(r.name);await putFile(path,await b64(r.blob),'Upload '+r.name+' ('+GH.login+')');return{loc:'gh',path}}
-async function delFile(m){try{if(GH&&GH.write&&m.path)await delPath(m.path,'Delete file '+m.name+' ('+GH.login+')')}catch(e){}}
+async function putBlob(p,id,r){if(r.blob.size>50*1048576)throw new Error('File too large (max 50 MB): '+r.name);const path='files/'+p.sn+'/'+id+'_'+safe(r.name);const c=await b64(r.blob);await q(()=>putFile(path,c,'Upload '+r.name+' ('+GH.login+')'));return{loc:'gh',path}}
+async function delFile(m){try{if(GH&&GH.write&&m.path)await q(()=>delPath(m.path,'Delete file '+m.name+' ('+GH.login+')'))}catch(e){}}
 function dirUI(){const el=$('#dirui');if(el)el.style.display='none'}
 /* ---------- icons, contact, map ---------- */
 const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
