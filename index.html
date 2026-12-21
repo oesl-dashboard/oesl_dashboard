@@ -1080,10 +1080,8 @@ const fr=fbarRender;fbarRender=function(all){fr(all);if(synced())$$('#qv .qvb').
 {const r0=render;render=function(...a){S.projects.forEach(p=>{if(p.type==='Solar + BESS')p.type='Solar';recapProject(p)});return r0(...a)};render()}
 
 /* fields follow the selected type */
-{const at=FLD.findIndex(x=>x[0]==='cap');FLD.splice(at,0,['skw','SVG (kW)','num','g-svg'],['skwh','SVG (kWhr)','num','g-svg']);
-fsync=function(){const t=$('#dr [data-k=type]').value,show={Solar:['ac','dc'],BESS:['bkw','bkwh'],SESS:['bkw','bkwh'],SVG:['svgk','skw','skwh']}[t]||[];
+{fsync=function(){const t=$('#dr [data-k=type]').value,show={Solar:['ac','dc'],BESS:['bkw','bkwh'],SESS:['bkw','bkwh'],SVG:['svgk','skw','skwh']}[t]||[];
  ['ac','dc','bkw','bkwh','svgk','skw','skwh','tr','apfc','pv'].forEach(k=>{const e=$('#dr [data-k='+k+']');if(!e)return;const extra=t==='SVG'&&['tr','apfc','pv'].includes(k)&&e.value!=='';e.parentElement.classList.toggle('hide',!show.includes(k)&&!extra)});
- [['bkw','PCS','kW'],['bkwh','ESS','kWhr']].forEach(([k,n,u])=>{const l=$('#dr [data-k='+k+']').parentElement.querySelector('label');if(l)l.textContent=n+' ('+u+')'});
  ['roof','area'].forEach(k=>{const e=$('#dr [data-k='+k+']');if(e)e.parentElement.classList.toggle('hide',t!=='Solar')})};}
 /* read more technical and contact details from any uploaded file (only empty fields are filled) */
 {const pq=parseQuote;parseQuote=function(t){const o=pq(t),N='([\\d,]+(?:\\.\\d+)?)\\s*';
