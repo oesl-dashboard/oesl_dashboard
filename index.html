@@ -781,19 +781,20 @@ function dsum(){const p=cur,el=$('#dsum');if(!p||isNew){el.innerHTML='';return}c
  $('#srp').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;await saveFiles(p,fs,{kind:'Site survey report'});toast('Survey report saved');head();filesPane();render()}}
 /* ---------- SCADA look ---------- */
 const WV=`<svg class="wv" viewBox="0 0 170 30"><path d="M0 15 q10 -14 20 0${' t20 0'.repeat(19)}"/></svg>`;$$('.wvh').forEach(e=>e.outerHTML=WV);
-const SLD=(mw,mh,nv,na,nt)=>{const W='M210 150H260M390 150H430M430 150H566M640 150H770M430 52H480M430 248H480',
- box=(x,y,w,h,c)=>`<rect class="bx" x="${x}" y="${y}" width="${w}" height="${h}" rx="14"/><rect x="${x+16}" y="${y}" width="${w-32}" height="4" rx="2" style="fill:${c}"/>`,
- t=(x,y,c,v)=>`<text class="${c}" x="${x}" y="${y}" text-anchor="middle">${v}</text>`;
- return `<svg class="sld" viewBox="0 0 1000 300" role="img" aria-label="Pipeline single-line diagram">
-<g class="ln"><path d="${W}"/><path class="bus" d="M430 40V260"/></g><g class="fl"><path d="${W}"/></g>
-${box(10,82,200,136,'var(--gold,#e0a100)')}${box(260,92,130,116,'var(--accent)')}${box(480,14,230,76,'var(--t-svg)')}${box(480,210,230,76,'var(--t-bess)')}${box(770,70,220,160,'var(--accent)')}
-<g class="sy"><path d="M70 130l10-30h50l-10 30zM75 115h50M95 100l-10 30M113 100l-10 30"/><circle cx="148" cy="108" r="8" style="fill:var(--gold,#e0a100);stroke:var(--gold,#e0a100)"/>
-<rect x="297" y="108" width="56" height="50" rx="6"/><path d="M297 158L353 108M304 119h16M304 125h16M329 148q5-9 10 0t10 0"/>
-<circle cx="514" cy="52" r="18"/><path d="M503 52q5.5-11 11 0t11 0"/><rect x="498" y="237" width="30" height="22" rx="3"/><path d="M528 243h5v10h-5M505 242v12M513 242v12M521 242v12"/>
-<circle cx="590" cy="150" r="24"/><circle cx="616" cy="150" r="24"/><path d="M862 118L880 82L898 118M869 104H891M862 95H898"/></g>
-${t(110,162,'t1','SOLAR PV QUOTED')}${t(110,194,'tv',mw+' MW')}${t(325,188,'t1','INVERTER')}
-${t(622,46,'t1','SVG PROJECTS')}${t(622,74,'tv',nv)}${t(622,242,'t1','BESS QUOTED')}${t(622,270,'tv',mh+' MWh')}${t(603,198,'t1','TRANSFORMER')}
-${t(880,144,'t1','PIPELINE')}${t(880,184,'tv big',na+' / '+nt)}${t(880,210,'t1','ACTIVE / TOTAL')}</svg>`};
+const SLD=(mw,mh,nv,na,nt)=>{const W='M146 170H236M304 170H616M664 170H766M400 72H462M400 268H462',
+ t=(x,y,v,z,f='#fff',m='middle')=>`<text x="${x}" y="${y}" text-anchor="${m}" style="font-size:${z}px;font-weight:${z>20?800:600};fill:${f}">${v}</text>`,
+ dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r+8}" style="fill:${c};opacity:.14"/><circle cx="${x}" cy="${y}" r="${r}" style="fill:#1b2a3d;stroke:${c};stroke-width:3"/>`,
+ L=2*Math.PI*92,q=nt?na/nt:0,M='#a9b8cc';
+ return `<svg class="sld" viewBox="0 0 1000 340" role="img" aria-label="Pipeline single-line diagram" style="background:linear-gradient(135deg,#101a28,#1c2b41 60%,#3a1520);border-radius:16px">
+<path d="${W}" style="stroke:#52657f;stroke-width:3;fill:none"/><g class="fl"><path d="${W}"/></g><rect x="396" y="50" width="8" height="240" rx="4" style="fill:#e0474c"/>
+${dot(100,170,46,'#fbbf24')}${dot(270,170,34,'#60a5fa')}${dot(500,72,36,'#f472b6')}${dot(500,268,36,'#2dd4bf')}
+<g style="fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round"><path d="M74 190l10-30h44l-10 30zM79 175h44M99 160l-10 30M114 160l-10 30"/><circle cx="113" cy="146" r="6" style="fill:#fbbf24;stroke:none"/>
+<path d="M255 185l30-30M256 160h11M256 166h11M272 181q4-7 8 0t8 0M488 72q6-13 12 0t12 0"/><path d="M486 258h24v20h-24zM510 263h5v10h-5M492 263v10M498 263v10M504 263v10"/>
+<circle cx="628" cy="170" r="20" style="stroke:#c4b5fd"/><circle cx="652" cy="170" r="20" style="stroke:#c4b5fd"/></g>
+${t(100,254,mw+' MW',30)}${t(100,278,'Solar PV quoted',14,M)}${t(270,232,'Inverter',14,M)}${t(640,218,'Transformer',14,M)}
+${t(556,70,nv,30,'#fff','start')}${t(556,94,'SVG projects',14,M,'start')}${t(556,266,mh+' MWh',30,'#fff','start')}${t(556,290,'BESS quoted',14,M,'start')}
+<circle cx="866" cy="170" r="92" style="fill:#14202f;stroke:#33455f;stroke-width:14"/><circle cx="866" cy="170" r="92" transform="rotate(-90 866 170)" style="fill:none;stroke:#e0474c;stroke-width:14;stroke-linecap:round;stroke-dasharray:${q*L} ${L}"/>
+${t(866,136,'Pipeline',15,M)}${t(866,182,na+' / '+nt,38)}${t(866,210,'active / total',14,M)}</svg>`};
 function welcome(all,act){const mw=fmt(sum(act,'ac')/1000),mh=fmt(sum(act,'bkwh')/1000),nv=all.filter(p=>p.type==='SVG').length;
  const ev=[...act.filter(p=>p.next).map(p=>`<span><i>▲ NEXT</i> ${esc(p.name)} → ${esc(p.next)}</span>`),...all.filter(p=>p.stage===STAGES[5]).slice(0,10).map(p=>`<span><i style="color:#f87171">● HOLD</i> ${esc(p.name)}</span>`)].slice(0,30).join('')||'<span>No events</span>';
  $('#wel').innerHTML=`<div class="wel"><img src="${LOGO}" alt="Orient"><div class="wt"><small>ORIENT ENERGY SYSTEMS · BANGLADESH</small><h2>Solar · BESS / SESS · SVG Control Room</h2><p><span class="led"></span> LIVE · ${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p></div><div class="ws"><div><b>${act.length}</b><span>Active projects</span></div><div><b>${mw}</b><span>MW solar quoted</span></div><div><b>${mh}</b><span>MWh BESS / SESS quoted</span></div><div><b>${nv}</b><span>SVG projects</span></div></div></div>
