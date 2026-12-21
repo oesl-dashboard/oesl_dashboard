@@ -190,6 +190,57 @@ tbody tr:nth-child(even) td{background:rgba(41,182,246,.035)}
 </style><style>
 .sess-k{font-size:11px;font-weight:700;border-radius:5px;padding:1px 7px;border:1px solid currentColor;white-space:nowrap}.sess-k.s{color:var(--t-both)}.sess-k.b{color:var(--t-bess)}
 #sessc .tw{max-height:420px}#sessc td small{color:var(--mute)}#sessc .tj{margin-top:2px}
+</style><style>
+/* ===== v3: cleaner palette, filters, sections, project page ===== */
+:root{--gold:#fff;--c0:#0ea5e9;--c1:#14b8a6;--c2:#4f46e5;--c3:#a855f7;--c4:#16a34a;--c5:#64748b;--c6:#dc2626;--b0:#e0f2fe;--b1:#ccfbf1;--b2:#e0e7ff;--b3:#f3e8ff;--b4:#dcfce7;--b5:#e2e8f0;--b6:#fee2e2;--t-solar:#2563eb;--t-both:#8b5cf6;--t-bess:#0d9488;--t-svg:#db2777}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--c0:#38bdf8;--c1:#2dd4bf;--c2:#818cf8;--c3:#c084fc;--c4:#4ade80;--c5:#94a3b8;--c6:#f87171;--b0:#0c2c3f;--b1:#0d3430;--b2:#22265c;--b3:#2f1d4d;--b4:#12351f;--b5:#222d3d;--b6:#3f1d21;--t-solar:#60a5fa;--t-both:#a78bfa;--t-bess:#2dd4bf;--t-svg:#f472b6}}
+:root[data-theme="dark"]{--c0:#38bdf8;--c1:#2dd4bf;--c2:#818cf8;--c3:#c084fc;--c4:#4ade80;--c5:#94a3b8;--c6:#f87171;--b0:#0c2c3f;--b1:#0d3430;--b2:#22265c;--b3:#2f1d4d;--b4:#12351f;--b5:#222d3d;--b6:#3f1d21;--t-solar:#60a5fa;--t-both:#a78bfa;--t-bess:#2dd4bf;--t-svg:#f472b6}
+header{border-bottom:3px solid rgba(255,255,255,.22)}
+nav button.on,.tabs button.on{border-color:#fff}
+.hbtn.pri,:root[data-theme="dark"] .hbtn.pri{background:#fff;border-color:#fff;color:#7d1519;font-weight:700}.hbtn.pri:hover{background:#f6eaeb}
+.clk{color:#e6edf8}.tk i{color:#fda4af}
+.hero{background:radial-gradient(circle at 92% -20%,rgba(255,255,255,.14),transparent 45%),linear-gradient(135deg,var(--navy),var(--navy2))}
+.wel:after{background:radial-gradient(circle,rgba(155,28,36,.16),transparent 70%)}
+.p-Medium{background:#38bdf8}.p-Low{background:#94a3b8}.p-Unlabeled{background:#cbd5e1}
+/* filter bar */
+.fbar{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:6px;box-shadow:var(--shadow)}
+.frow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.frow input[type=search]{flex:1;min-width:200px;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font:inherit}
+.fbtn{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font-weight:600;display:inline-flex;gap:7px;align-items:center}
+.fbtn:hover{border-color:var(--accent)}.fbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.fbtn b{background:var(--accent);color:#fff;border-radius:999px;min-width:20px;height:20px;padding:0 6px;display:inline-grid;place-items:center;font-size:11.5px}.fbtn.on b{background:#fff;color:var(--accent)}
+.qv{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.opt{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.opt:hover{border-color:var(--accent)}.opt.on{background:var(--accent);border-color:var(--accent);color:#fff}.opt small{opacity:.7;font-weight:500}
+.opt i{width:8px;height:8px;border-radius:50%;background:var(--dc,var(--mute));display:inline-block;flex:none}.opt.on i{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+.opt.qvb{background:var(--surface2)}.opt.qvb.on{background:var(--accent)}
+.fpanel{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px 24px}
+.fg h5{margin:0 0 7px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--mute)}
+.fg .opts{display:flex;gap:6px;flex-wrap:wrap}.fg .opts.sc2{max-height:118px;overflow:auto;padding:2px}
+.fg .rg{display:flex;gap:8px;align-items:center}.fg input[type=number],.fg input[type=date],.fg select{background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inherit;width:100%;min-width:0}
+.fg .ck{display:grid;gap:7px}.fg .ck label{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+.fact{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.fact .cnt2{font-weight:700;margin-right:4px}.fact .cnt2 small{color:var(--mute);font-weight:500}
+.fx{border:1px solid var(--accent);background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:3px 6px 3px 11px;font-size:12px;font-weight:600;display:inline-flex;gap:6px;align-items:center}
+.fx button{background:none;border:0;color:inherit;font-size:15px;line-height:1;padding:0 5px;border-radius:50%}.fx button:hover{background:rgba(127,127,127,.28)}
+/* overview sections */
+.jump{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.jump button{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:600}.jump button:hover{border-color:var(--accent);color:var(--accent)}
+.sech{display:flex;align-items:center;gap:10px;margin:28px 0 12px;font-size:12.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--mute);scroll-margin-top:150px;font-weight:700}
+.sech:after{content:"";flex:1;height:1px;background:var(--line)}
+.sech span{width:24px;height:24px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:12px;letter-spacing:0}
+.sech small{text-transform:none;letter-spacing:0;font-weight:500;font-size:12px}
+/* register */
+.rt{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.rt label{font-size:12.5px;color:var(--mute);display:flex;gap:8px;align-items:center;font-weight:600}
+.rt select{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit}.rt .fbtn{margin-left:auto}
+tr.gh td{background:var(--surface2)!important;font-size:12.5px;cursor:pointer;border-top:2px solid var(--line)}tr.gh:hover td{background:var(--accent-soft)!important}tr.gh .car{display:inline-block;width:16px;color:var(--mute)}
+/* project page */
+.drawer{top:0!important;bottom:auto!important;height:100vh;height:100dvh}
+.dtop{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-top:env(safe-area-inset-top,0px);margin-bottom:12px}
+.back,.closeb{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.34);border-radius:10px;padding:9px 16px;font-weight:700;font-size:14px}.back:hover{background:rgba(255,255,255,.26)}
+.closeb{background:#fff;color:#7d1519;border-color:#fff}.closeb:hover{background:#f6eaeb}
+.df{padding-bottom:calc(13px + env(safe-area-inset-bottom,0px))!important;justify-content:flex-end}.df .btn.d{margin-right:auto}.df #cancel{font-weight:700}
+@media(max-width:600px){.back,.closeb{padding:8px 12px;font-size:13px}.fbar{padding:12px}}
 </style></head><body>
 <header>
  <div class="top"><div class="logo"><img src="data:image/png;base64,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" alt="Orient"></div><div><h1>OESL-BD · Solar, BESS &amp; SVG Dashboard</h1><small id="sub"></small></div><i class="wvh"></i><div class="sp"></div>
@@ -201,34 +252,43 @@ tbody tr:nth-child(even) td{background:rgba(41,182,246,.035)}
  <nav><button data-v="overview" class="on">⚡ Overview</button><button data-v="register">📋 Project register</button><button data-v="files">📁 Files &amp; meetings</button></nav>
 </header>
 <main>
- <div class="bar"><input id="q" type="search" placeholder="Search project, district, contact, update…"><select id="ft"></select><select id="fy"></select><select id="fp"></select><select id="fs"></select><button class="link" id="reset">Clear filters</button></div>
+<div class="fbar" id="fbar">
+  <div class="frow"><input id="q" type="search" placeholder="Search project, district, contact, update…"><button class="fbtn" id="ftog">⚙ Filters <b id="fcnt" class="hide">0</b></button><button class="fbtn" id="reset">Clear all</button></div>
+  <div class="qv" id="qv"></div>
+  <div class="fpanel" id="fpanel"></div>
+  <div class="fact" id="fact"></div>
+ </div>
  <section id="v-overview">
-  <div id="wel"></div>
-  <div class="hero"><h2>Pipeline at a glance</h2><div class="sub">Number of projects at each stage · click a stage to filter</div><div class="fun" id="fun"></div></div>
-  <div class="kpis" id="kpis"></div>
-  <div class="grid">
-   
-   <div class="card c6"><h2>Quoted solar capacity</h2><div class="sub">AC MW by stage</div><div id="capBars"></div><h2 style="margin-top:16px">Quoted BESS / SESS energy</h2><div class="sub">MWh by stage</div><div id="bessBars"></div></div>
-   <div class="card c6"><h2>Deal watch</h2><div class="sub">Negotiation / revision stage — click to open</div><div id="hot"></div></div>
-  </div>
-  <div class="grid">
-   <div class="card c6"><h2>Proposals submitted per month</h2><div class="sub">By latest submission date</div><div class="cols" id="cols"></div><div class="xl" id="xl"></div></div>
-   <div class="card c3"><h2>Project type mix</h2><div class="sub">Share of projects</div><div class="donut"><div class="ring" id="ring"></div><div class="lg" id="lg"></div></div></div>
-   <div class="card c3"><h2>Top districts</h2><div class="sub">Click to search</div><div id="distBars"></div></div>
-  </div>
-  <div class="grid"><div class="card c12" id="svgc"></div></div>
-  <div class="grid"><div class="card c12" id="sessc"></div></div>
-  <div class="grid"><div class="card c12"><h2>Latest updates across projects</h2><div class="sub">What you logged most recently — click to open the project</div><div class="feed" id="act"></div></div></div>
- </section>
+   <div id="wel"></div>
+   <div class="jump"><button data-j="sec-pipe">① Pipeline</button><button data-j="sec-cap">② Capacity &amp; mix</button><button data-j="sec-spec">③ SVG &amp; storage offers</button><button data-j="sec-act">④ Latest activity</button></div>
+   <h3 class="sech" id="sec-pipe"><span>1</span>Pipeline <small>where every project stands</small></h3>
+   <div class="hero"><h2>Pipeline at a glance</h2><div class="sub">Number of projects at each stage · click a stage to filter (click several to combine)</div><div class="fun" id="fun"></div></div>
+   <div class="kpis" id="kpis"></div>
+   <div class="grid">
+    <div class="card c6"><h2>Deal watch</h2><div class="sub">Negotiation / revision stage · click to open</div><div id="hot"></div></div>
+    <div class="card c6"><h2>Proposals submitted per month</h2><div class="sub">By latest submission date</div><div class="cols" id="cols"></div><div class="xl" id="xl"></div></div>
+   </div>
+   <h3 class="sech" id="sec-cap"><span>2</span>Capacity &amp; mix <small>what we have quoted</small></h3>
+   <div class="grid">
+    <div class="card c6"><h2>Quoted solar capacity</h2><div class="sub">AC MW by stage</div><div id="capBars"></div><h2 style="margin-top:16px">Quoted BESS / SESS energy</h2><div class="sub">MWh by stage</div><div id="bessBars"></div></div>
+    <div class="card c3"><h2>Project type mix</h2><div class="sub">Share of projects</div><div class="donut"><div class="ring" id="ring"></div><div class="lg" id="lg"></div></div></div>
+    <div class="card c3"><h2>Top districts</h2><div class="sub">Click to filter (click several to combine)</div><div id="distBars"></div></div>
+   </div>
+   <h3 class="sech" id="sec-spec"><span>3</span>SVG &amp; storage offers <small>specialised product lines</small></h3>
+   <div class="grid"><div class="card c12" id="svgc"></div></div>
+   <div class="grid"><div class="card c12" id="sessc"></div></div>
+   <h3 class="sech" id="sec-act"><span>4</span>Latest activity <small>what the team logged most recently</small></h3>
+   <div class="grid"><div class="card c12"><h2>Latest updates across projects</h2><div class="sub">Click to open the project</div><div class="feed" id="act"></div></div></div>
+  </section>
  <section id="v-files" class="hide"><div class="pb"><span class="led"></span><b>FILES &amp; MEETINGS</b><small>Site survey reports, quotations, meeting photos</small><i class="wvh"></i></div><div class="card" style="margin-bottom:14px"><h2>Upload files</h2><div class="sub">Meeting photos, notes, quotations, drawings. Anyone with edit access can upload; everyone sees the files. Images are saved as PDF automatically. Click any file to open it.</div><div class="f2"><select id="fvp"></select><select id="fvk"></select><input type="file" id="fvf" multiple><button class="btn p" id="fvu">Upload</button></div></div><div class="card" style="margin-bottom:14px"><div class="f2"><b>Show</b><select id="fvc"></select><select id="fvt"></select><span id="fcount"></span></div><div class="sub" id="stg" style="margin:8px 0 0"></div><div class="f2" id="dirui" style="margin-top:10px"></div></div><div id="flist"></div></section>
- <section id="v-register" class="hide"><div class="pb"><span class="led"></span><b>PROJECT REGISTER</b><small>Live project database · click a row to open</small><i class="wvh"></i></div><div class="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div></section>
+ <section id="v-register" class="hide"><div class="pb"><span class="led"></span><b>PROJECT REGISTER</b><small>Live project database · click a row to open</small><i class="wvh"></i></div><div class="rt"><label>Group by <select id="grp"><option value="">No grouping</option><option value="stage">Stage</option><option value="type">Type</option><option value="pri">Priority</option><option value="year">Year</option><option value="dist">District</option></select></label><button class="fbtn" id="csvf">⤓ Download this filtered list (CSV)</button></div><div class="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div></section>
  <div class="note"><b>Shared online</b>: everyone with access to the private data repository sees the same projects, update history and uploaded files. Changes from others appear within about 30 seconds. Use <b>Export / Backup</b> for a safe copy (JSON) or CSV for Excel. The JSON backup stores the file list only, not the file contents.</div>
 </main>
 <div class="ov" id="ov"></div>
-<aside class="drawer" id="dr"><div class="dh2"><div class="r1"><h3 id="dt">Project</h3><button class="x" id="dx">×</button></div><div class="chips" id="dch"></div><div class="meta" id="dmeta"></div><div class="qa" id="dqa"></div><div class="kp" id="dkp"></div>
+<aside class="drawer" id="dr"><div class="dh2"><div class="dtop"><button class="back" id="dback">← Back to list</button><button class="closeb" id="dx">✕ Close</button></div><div class="r1"><h3 id="dt">Project</h3></div><div class="chips" id="dch"></div><div class="meta" id="dmeta"></div><div class="qa" id="dqa"></div><div class="kp" id="dkp"></div>
  <div class="tabs"><button data-t="tl" class="on" id="tabTl">Updates</button><button data-t="fl" id="tabFl">Files</button><button data-t="dt">Details</button></div></div>
  <div class="db"><div class="pane on" id="p-tl"></div><div class="pane" id="p-fl"></div><div class="pane" id="p-dt"><div id="dsum"></div><div class="f" id="form"></div></div></div>
- <div class="df" id="dfoot"><button class="btn d hide" id="del">Delete project</button><button class="btn" id="cancel">Close</button><button class="btn p" id="save">Save details</button></div></aside>
+ <div class="df" id="dfoot"><button class="btn d hide" id="del">Delete project</button><button class="btn" id="cancel">← Close</button><button class="btn p" id="save">Save details</button></div></aside>
 <input type="file" id="file" accept=".json" class="hide"><div class="toast" id="toast"></div><div id="tip"></div>
 <script>
 const SEED=[],STAGES=["Lead / Early Stage","Proposal Preparation","Proposal Under Review","Negotiation / Revision","Won / Commissioned","On Hold / Delayed","Bid Lost"],KEY="oesl_pipeline_v2",SYNC="x";
@@ -351,32 +411,87 @@ function addUpd(p,{date,type,text,next,to}){const u={id:nid(),date:date||today()
  if(next&&next.trim()){u.next=next.trim();p.next=u.next}
  if(to&&to!==p.stage){u.from=p.stage;u.to=to;p.stage=to}
  p.updates.push(u);if(u.text&&type!=='Stage change')p.note=u.text;p.updated=u.t;return u}
-const F={q:'',type:'',year:'',pri:'',stage:''};let view='overview',sort={k:'sn',d:1};
-const fill=(el,l,v)=>el.innerHTML=`<option value="">${l}</option>`+v.map(x=>`<option>${esc(x)}</option>`).join('');
-fill($('#ft'),'All types',TYPES);fill($('#fy'),'All years',['2025','2026']);fill($('#fp'),'All priorities',PRIS.slice(0,5));fill($('#fs'),'All stages',STAGES);
-[['ft','type'],['fy','year'],['fp','pri'],['fs','stage']].forEach(([i,k])=>$('#'+i).onchange=e=>{F[k]=e.target.value;render()});
-$('#q').oninput=e=>{F.q=e.target.value.toLowerCase();render()};
-$('#reset').onclick=()=>{for(const k in F)F[k]='';$$('.bar select').forEach(s=>s.value='');$('#q').value='';render()};
+
+
+
+
+
+
 $('#theme').onclick=()=>{const r=document.documentElement;r.dataset.theme=getComputedStyle(r).colorScheme==='dark'?'light':'dark'};
 $$('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;$$('nav button').forEach(x=>x.classList.toggle('on',x===b));render()});
 const tip=$('#tip');const tp=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-250)+'px';tip.style.top=e.clientY+12+'px'};document.addEventListener('mouseout',e=>{if(!e.relatedTarget)tip.style.opacity=0});
-const list=skip=>S.projects.filter(p=>(skip==='stage'||!F.stage||p.stage===F.stage)&&(!F.type||p.type===F.type)&&(!F.year||String(p.year)===F.year)&&(!F.pri||p.pri===F.pri)&&(!F.q||JSON.stringify({...p,logo:0,files:(p.files||[]).map(f=>f.name)}).toLowerCase().includes(F.q)));
+/* ---------- filters ---------- */
+const FD=()=>({q:'',stage:new Set(),type:new Set(),pri:new Set(),year:new Set(),dist:new Set(),acMin:'',acMax:'',kwhMin:'',kwhMax:'',upd:'',from:'',to:'',files:false,noContact:false,noMap:false,noNext:false});
+let F=FD(),view='overview',sort={k:'sn',d:1},grp='',fopen=window.innerWidth>900;const GC=new Set();
+const PL=v=>v==='—'?'None':v;
+const distList=()=>{const c={};S.projects.forEach(p=>{const d=p.dist||'Not specified';c[d]=(c[d]||0)+1});return Object.keys(c).sort((a,b)=>(a==='Not specified')-(b==='Not specified')||c[b]-c[a]||a.localeCompare(b))};
+const yearList=()=>[...new Set(S.projects.map(p=>String(p.year)).filter(y=>y&&y!=='undefined'&&y!=='null'))].sort();
+const GRP={stage:{l:'Stage',v:()=>STAGES,g:p=>p.stage,c:v=>`var(--c${sIdx[v]})`},type:{l:'Type',v:()=>TYPES,g:p=>p.type,c:v=>({Solar:'var(--t-solar)','Solar + BESS':'var(--t-both)',BESS:'var(--t-bess)',SVG:'var(--t-svg)'})[v]},pri:{l:'Priority',v:()=>PRIS,g:p=>p.pri,t:PL,c:v=>({High:'#22c55e',Medium:'#38bdf8',Low:'#94a3b8'})[v]||'#cbd5e1'},year:{l:'Year',v:yearList,g:p=>String(p.year)},dist:{l:'District',v:distList,g:p=>p.dist||'Not specified'}};
+const daysAgo=d=>d?Math.floor((Date.now()-new Date(d+'T00:00:00'))/864e5):null;
+const hasContact=p=>!!(p.cname||p.phone||p.email||p.contact);
+const rngOk=(v,lo,hi)=>(lo===''||(+v||0)>=+lo)&&(hi===''||(+v||0)<=+hi);
+const PRED={
+ stage:p=>!F.stage.size||F.stage.has(p.stage),type:p=>!F.type.size||F.type.has(p.type),pri:p=>!F.pri.size||F.pri.has(p.pri),
+ year:p=>!F.year.size||F.year.has(String(p.year)),dist:p=>!F.dist.size||F.dist.has(p.dist||'Not specified'),
+ ac:p=>rngOk(p.ac,F.acMin,F.acMax),kwh:p=>rngOk(p.bkwh,F.kwhMin,F.kwhMax),
+ upd:p=>{if(!F.upd)return true;const d=daysAgo(lastDate(p));return F.upd==='7'?d!=null&&d<=7:F.upd==='30'?d!=null&&d<=30:F.upd==='old30'?d==null||d>30:F.upd==='old60'?d==null||d>60:d==null},
+ sub:p=>(!F.from||(p.latest&&p.latest>=F.from))&&(!F.to||(p.latest&&p.latest<=F.to)),
+ flags:p=>(!F.files||(p.files||[]).length>0)&&(!F.noContact||!hasContact(p))&&(!F.noMap||!coords(p))&&(!F.noNext||!String(p.next||'').trim())};
+const list=skip=>S.projects.filter(p=>{for(const k in PRED){if(k!==skip&&!PRED[k](p))return false}return !F.q||JSON.stringify({...p,logo:0,files:(p.files||[]).map(f=>f.name)}).toLowerCase().includes(F.q)});
+const UPDL={'7':'within 7 days','30':'within 30 days',old30:'no update for 30+ days',old60:'no update for 60+ days',never:'never updated'};
+const GKEYS=['stage','type','pri','year','dist'];
+const activeList=()=>{const a=[];GKEYS.forEach(g=>F[g].forEach(v=>a.push({g,v,t:GRP[g].l+': '+(GRP[g].t?GRP[g].t(v):v)})));
+ if(F.acMin!==''||F.acMax!=='')a.push({k:['acMin','acMax'],t:'AC kW: '+(F.acMin||'0')+' – '+(F.acMax||'any')});
+ if(F.kwhMin!==''||F.kwhMax!=='')a.push({k:['kwhMin','kwhMax'],t:'BESS kWh: '+(F.kwhMin||'0')+' – '+(F.kwhMax||'any')});
+ if(F.upd)a.push({k:['upd'],t:'Last update: '+UPDL[F.upd]});
+ if(F.from||F.to)a.push({k:['from','to'],t:'Submitted: '+(F.from||'…')+' → '+(F.to||'…')});
+ [['files','Has files'],['noContact','No contact person'],['noMap','No map location'],['noNext','No next step']].forEach(([k,t])=>{if(F[k])a.push({k:[k],t})});return a};
+const sig=f=>JSON.stringify([...GKEYS.map(g=>[...f[g]].sort()),f.acMin,f.acMax,f.kwhMin,f.kwhMax,f.upd,f.from,f.to,f.files,f.noContact,f.noMap,f.noNext]);
+const preF=pre=>{const f=FD();for(const k in pre)f[k]=f[k] instanceof Set?new Set(pre[k]):pre[k];return f};
+const QV=[['All projects',{}],['Active pipeline',{stage:STAGES.slice(0,4)}],['Negotiation',{stage:[STAGES[3]]}],['Needs follow-up',{stage:STAGES.slice(0,4),upd:'old30'}],['High priority',{pri:['High']}],['Solar',{type:['Solar','Solar + BESS']}],['BESS / SESS',{type:['BESS','Solar + BESS']}],['SVG',{type:['SVG']}],['Won',{stage:[STAGES[4]]}],['On hold',{stage:[STAGES[5]]}],['Lost',{stage:[STAGES[6]]}]];
+const INP=['acMin','acMax','kwhMin','kwhMax','from','to','upd'],CHK=['files','noContact','noMap','noNext'];
+function syncInputs(){INP.forEach(k=>{const e=$('#f-'+k);if(e)e.value=F[k]});CHK.forEach(k=>{const e=$('#f-'+k);if(e)e.checked=F[k]});$('#q').value=F.q}
+function toggleF(g,v){F[g].has(v)?F[g].delete(v):F[g].add(v);render()}
+function clearAll(){F=FD();syncInputs();render()}
+(function initFilters(){
+ $('#fpanel').innerHTML=`<div class="fg"><h5>Stage</h5><div class="opts" id="fc-stage"></div></div><div class="fg"><h5>Type</h5><div class="opts" id="fc-type"></div></div><div class="fg"><h5>Priority</h5><div class="opts" id="fc-pri"></div></div><div class="fg"><h5>Pipeline year</h5><div class="opts" id="fc-year"></div></div><div class="fg"><h5>District</h5><div class="opts sc2" id="fc-dist"></div></div>
+ <div class="fg"><h5>Solar AC capacity (kW)</h5><div class="rg"><input type="number" id="f-acMin" placeholder="Min" min="0"><span>–</span><input type="number" id="f-acMax" placeholder="Max" min="0"></div><h5 style="margin-top:12px">BESS energy (kWh)</h5><div class="rg"><input type="number" id="f-kwhMin" placeholder="Min" min="0"><span>–</span><input type="number" id="f-kwhMax" placeholder="Max" min="0"></div></div>
+ <div class="fg"><h5>Last update</h5><select id="f-upd"><option value="">Any time</option><option value="7">Within 7 days</option><option value="30">Within 30 days</option><option value="old30">No update for 30+ days</option><option value="old60">No update for 60+ days</option><option value="never">Never updated</option></select><h5 style="margin-top:12px">Latest quotation submitted</h5><div class="rg"><input type="date" id="f-from"><span>–</span><input type="date" id="f-to"></div></div>
+ <div class="fg"><h5>Data check</h5><div class="ck"><label><input type="checkbox" id="f-files"> Has uploaded files</label><label><input type="checkbox" id="f-noContact"> Missing contact person</label><label><input type="checkbox" id="f-noMap"> Missing map location</label><label><input type="checkbox" id="f-noNext"> Missing next step</label></div></div>`;
+ $('#qv').innerHTML=QV.map(([l],i)=>`<button class="opt qvb" data-i="${i}">${l}</button>`).join('');
+ INP.forEach(k=>{const e=$('#f-'+k);e.oninput=e.onchange=()=>{F[k]=e.value;render()}});CHK.forEach(k=>{$('#f-'+k).onchange=e=>{F[k]=e.target.checked;render()}});
+ $('#q').oninput=e=>{F.q=e.target.value.toLowerCase();render()};$('#reset').onclick=clearAll;$('#ftog').onclick=()=>{fopen=!fopen;render()};
+ $('#fbar').addEventListener('click',e=>{const o=e.target.closest('.opt[data-g]');if(o){toggleF(o.dataset.g,o.dataset.v);return}
+  const qv=e.target.closest('.qvb');if(qv){const q=F.q;F=preF(QV[+qv.dataset.i][1]);F.q=q;syncInputs();render();return}
+  const x=e.target.closest('[data-x]');if(x){const a=activeList()[+x.dataset.x];if(a.g)F[a.g].delete(a.v);else a.k.forEach(k=>{F[k]=FD()[k]});syncInputs();render();return}
+  if(e.target.closest('#fclr'))clearAll()});
+ $$('.jump button').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.j).scrollIntoView({behavior:'smooth',block:'start'}));
+ $('#grp').onchange=e=>{grp=e.target.value;GC.clear();render()};
+ $('#csvf').onclick=()=>dl(`OESL_filtered_${today()}.csv`,'text/csv;charset=utf-8',csvText(list()));
+})();
+function fbarRender(all){const act=activeList();
+ $('#fcnt').textContent=act.length;$('#fcnt').classList.toggle('hide',!act.length);$('#ftog').classList.toggle('on',fopen);$('#fpanel').classList.toggle('hide',!fopen);
+ const cs=sig(F);$$('#qv .qvb').forEach(b=>b.classList.toggle('on',sig(preF(QV[+b.dataset.i][1]))===cs));
+ GKEYS.forEach(g=>{const G=GRP[g],base=list(g);$('#fc-'+g).innerHTML=G.v().map(v=>{const n=base.filter(p=>G.g(p)===v).length;return `<button class="opt ${F[g].has(v)?'on':''}" data-g="${g}" data-v="${esc(v)}">${G.c?`<i style="--dc:${G.c(v)}"></i>`:''}${esc(G.t?G.t(v):v)}<small>${n}</small></button>`}).join('')});
+ $('#fact').innerHTML=`<span class="cnt2">${all.length} <small>of ${S.projects.length} projects shown</small></span>`+act.map((a,i)=>`<span class="fx">${esc(a.t)}<button data-x="${i}" title="Remove this filter">×</button></span>`).join('')+(act.length||F.q?'<button class="fbtn" id="fclr" style="padding:4px 12px">Clear all</button>':'')}
+function csvText(rows){const H=['S.N','Project','Year','Type','Stage','Priority','District','Location','AC kW','DC kWp','BESS kW','BESS kWh','Capacity note','Quotation ref','Versions','First submission','Latest submission','Latest status','Next step','Contact','Update history (newest first)','Data check'],K=['sn','name','year','type','stage','pri','dist','loc','ac','dc','bkw','bkwh','cap','ref','nrev','first','latest','note','next','contact','_h','flag'],q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+ return '\ufeff'+[H.map(q).join(',')].concat(rows.map(p=>K.map(k=>q(k==='_h'?hist(p):p[k])).join(','))).join('\r\n')}
 const isAct=p=>sIdx[p.stage]<4;const sum=(a,k)=>a.reduce((s,p)=>s+(+p[k]||0),0);
 function bars(el,rows,click,dec=1,u=''){const mx=Math.max(...rows.map(r=>r.v),1e-9);$(el).innerHTML=rows.map(r=>`<div class="hb ${r.on?'on':''}" data-n="${esc(r.n)}" style="--bc:${r.c||'var(--accent)'}"><div>${esc(r.n)}</div><div class="t"><i style="width:${r.v/mx*100}%"></i></div><div class="c">${fmt(r.v,dec)}${u}</div></div>`).join('');
  $$(el+' .hb').forEach(b=>{b.onclick=()=>click(b.dataset.n);b.onmousemove=e=>tp(e,`<b>${b.dataset.n}</b><br>${b.lastChild.textContent}`)})}
-const stageClick=n=>{F.stage=F.stage===n?'':n;$('#fs').value=F.stage;render()};
+const stageClick=n=>toggleF('stage',n);
 function render(){const all=list(),fs=list('stage'),act=all.filter(isAct);
  $('#sub').textContent=`${S.projects.length} projects · ${all.length} shown`;
- ['overview','register','files'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==view));
+ fbarRender(all);['overview','register','files'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==view));
  if(view==='overview')overview(all,fs,act);if(view==='files')filesView(all);if(view==='register')table(all)}
 function overview(all,fs,act){const hold=all.filter(p=>p.stage===STAGES[5]);
- $('#fun').innerHTML=STAGES.map((s,i)=>{const n=fs.filter(p=>p.stage===s).length;return `<div class="fs ${F.stage===s?'on':''}" data-s="${esc(s)}" style="--n:${Math.max(n,1.5)};--col:var(--c${i})"><div class="bar2">${n}</div><small><b>${esc(s)}</b>${fmt(sum(fs.filter(p=>p.stage===s),'ac')/1000)} MW</small></div>`}).join('');
+ $('#fun').innerHTML=STAGES.map((s,i)=>{const n=fs.filter(p=>p.stage===s).length;return `<div class="fs ${F.stage.has(s)?'on':''}" data-s="${esc(s)}" style="--n:${Math.max(n,1.5)};--col:var(--c${i})"><div class="bar2">${n}</div><small><b>${esc(s)}</b>${fmt(sum(fs.filter(p=>p.stage===s),'ac')/1000)} MW</small></div>`}).join('');
  $$('.fs').forEach(e=>e.onclick=()=>stageClick(e.dataset.s));
  const K=[['Projects',all.length,`of ${S.projects.length} total`,'var(--accent)'],['Active pipeline',act.length,'lead → negotiation','var(--c1)'],['Active AC capacity',fmt(sum(act,'ac')/1000)+' MW','quoted solar','var(--c2)'],['Active BESS energy',fmt(sum(act,'bkwh')/1000)+' MWh','quoted storage','var(--c3)'],['On hold',hold.length,fmt(sum(hold,'ac')/1000)+' MW AC parked','var(--c5)'],['SVG projects',all.filter(p=>p.type==='SVG').length,'reactive compensation','var(--t-svg)'],['Won · Lost',all.filter(p=>p.stage===STAGES[4]).length+' · '+all.filter(p=>p.stage===STAGES[6]).length,'closed outcomes','var(--c4)']];
  $('#kpis').innerHTML=K.map(([l,v,s,c])=>`<div class="kpi" style="--k:${c}"><i class="ki">${KI[l]||""}</i><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
  const col=i=>`var(--c${i})`;
- bars('#capBars',STAGES.map((s,i)=>({n:s,v:sum(fs.filter(p=>p.stage===s),'ac')/1000,on:F.stage===s,c:col(i)})),stageClick,1,' MW');
- bars('#bessBars',STAGES.map((s,i)=>({n:s,v:sum(fs.filter(p=>p.stage===s),'bkwh')/1000,on:F.stage===s,c:col(i)})),stageClick,1,' MWh');
+ bars('#capBars',STAGES.map((s,i)=>({n:s,v:sum(fs.filter(p=>p.stage===s),'ac')/1000,on:F.stage.has(s),c:col(i)})),stageClick,1,' MW');
+ bars('#bessBars',STAGES.map((s,i)=>({n:s,v:sum(fs.filter(p=>p.stage===s),'bkwh')/1000,on:F.stage.has(s),c:col(i)})),stageClick,1,' MWh');
  const hot=all.filter(p=>p.stage===STAGES[3]);
  $('#hot').innerHTML=hot.length?hot.map(p=>`<div class="it" data-id="${p.sn}"><b>${av(p,18)}${esc(p.name)}</b><small>${esc(p.cap||[p.ac?fmt(p.ac)+' kW AC':'',p.bkwh?fmt(p.bkwh)+' kWh BESS':''].filter(Boolean).join(' · '))}</small><br><small>➜ ${esc(p.next)}</small></div>`).join(''):'<small>No projects in this stage for the current filters.</small>';
  $$('.it').forEach(e=>e.onclick=()=>edit(+e.dataset.id));
@@ -390,24 +505,32 @@ function overview(all,fs,act){const hold=all.filter(p=>p.stage===STAGES[5]);
  $('#ring').style.background=`conic-gradient(${tc.map((n,i)=>{const s=a;a+=n/tot*100;return `${cc[i]} ${s}% ${a}%`}).join(',')})`;$('#ring').dataset.c=all.length;
  $('#lg').innerHTML=TYPES.map((t,i)=>`<div><i style="background:${cc[i]}"></i>${t}<b>${tc[i]}</b></div>`).join('');
  const dc={};all.forEach(p=>{if(p.dist&&p.dist!=='Not specified')dc[p.dist]=(dc[p.dist]||0)+1});
- bars('#distBars',Object.entries(dc).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([n,v])=>({n,v})),n=>{$('#q').value=n;F.q=n.toLowerCase();render()},0);
+ bars('#distBars',Object.entries(dc).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([n,v])=>({n,v,on:F.dist.has(n)})),n=>toggleF('dist',n),0);
  const feed=[];all.forEach(p=>p.updates.forEach(u=>{if(u.t)feed.push([p,u])}));feed.sort((a,b)=>b[1].t.localeCompare(a[1].t));
  $('#act').innerHTML=feed.length?feed.slice(0,8).map(([p,u])=>{const i=utI[u.type]??6;return `<div class="a" data-id="${p.sn}"><div class="ic ty${UT[i][2]}">${UT[i][1]}</div><div><b>${av(p,18)}${esc(p.name)}</b><p>${esc(u.to?`Stage: ${u.from} → ${u.to}. `:'')}${esc(u.text)}</p><time>${fd(u.date)} · ${esc(u.type)}</time></div></div>`}).join(''):'<div class="empty">No updates logged yet. Open any project and add your first update — it will appear here.</div>';
  $$('.feed .a').forEach(e=>e.onclick=()=>edit(+e.dataset.id));svgCard();sessCard(all);welcome(all,act)}
 const COLS=[['sn','#'],['name','Project'],['stage','Stage'],['type','Type'],['pri','Priority'],['dist','District'],['ac','AC kW'],['dc','DC kWp'],['bkwh','BESS kWh'],['_lu','Last update'],['_n','Updates'],['next','Next step']];
 const sv=(p,k)=>k==='_lu'?lastDate(p):k==='_n'?p.updates.length:p[k];
-function table(rows){const k=sort.k;rows=[...rows].sort((a,b)=>{let x=sv(a,k),y=sv(b,k);if(k==='stage'){x=sIdx[x];y=sIdx[y]}if(x==null||x==='')return 1;if(y==null||y==='')return -1;return(x>y?1:x<y?-1:0)*sort.d});
+function table(rows){const k=sort.k;
+ rows=[...rows].sort((a,b)=>{let x=sv(a,k),y=sv(b,k);if(k==='stage'){x=sIdx[x];y=sIdx[y]}if(x==null||x==='')return 1;if(y==null||y==='')return -1;return(x>y?1:x<y?-1:0)*sort.d});
+ const G=grp&&GRP[grp];if(G){const o=G.v();rows.sort((a,b)=>o.indexOf(G.g(a))-o.indexOf(G.g(b)))}
  $('#tbl thead').innerHTML='<tr>'+COLS.map(([k,l])=>`<th data-k="${k}">${l}${sort.k===k?(sort.d>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
  $$('#tbl th').forEach(t=>t.onclick=()=>{sort={k:t.dataset.k,d:sort.k===t.dataset.k?-sort.d:1};render()});
- $('#tbl tbody').innerHTML=rows.map(p=>`<tr class="m" data-id="${p.sn}"><td>${p.sn}</td><td>${av(p,20)}<b>${esc(p.name)}</b></td><td>${chip(p.stage)}</td><td>${esc(p.type)}</td><td><i class="dot p-${esc(p.pri)}"></i>${esc(p.pri)}</td><td>${esc(p.dist)}</td><td class="num">${fmt(p.ac)}</td><td class="num">${fmt(p.dc,2)}</td><td class="num">${fmt(p.bkwh)}</td><td class="num">${fd(lastDate(p))}</td><td class="num">${p.updates.length}</td><td>${esc(p.next)}</td></tr>`).join('');
+ const row=p=>`<tr class="m" data-id="${p.sn}"><td>${p.sn}</td><td>${av(p,20)}<b>${esc(p.name)}</b></td><td>${chip(p.stage)}</td><td>${esc(p.type)}</td><td><i class="dot p-${esc(p.pri)}"></i>${esc(p.pri)}</td><td>${esc(p.dist)}</td><td class="num">${fmt(p.ac)}</td><td class="num">${fmt(p.dc,2)}</td><td class="num">${fmt(p.bkwh)}</td><td class="num">${fd(lastDate(p))}</td><td class="num">${p.updates.length}</td><td>${esc(p.next)}</td></tr>`;
+ let h='';
+ if(G){const gs=[];rows.forEach(p=>{const v=G.g(p);let g=gs[gs.length-1];if(!g||g.v!==v){g={v,r:[]};gs.push(g)}g.r.push(p)});
+  h=gs.map(g=>{const open=!GC.has(g.v);return `<tr class="gh" data-g="${esc(g.v)}"><td colspan="${COLS.length}"><span class="car">${open?'▾':'▸'}</span> <b>${esc(G.t?G.t(g.v):g.v)}</b> · ${g.r.length} project${g.r.length>1?'s':''} · ${fmt(sum(g.r,'ac')/1000)} MW AC · ${fmt(sum(g.r,'bkwh')/1000)} MWh BESS</td></tr>`+(open?g.r.map(row).join(''):'')}).join('')}
+ else h=rows.map(row).join('');
+ $('#tbl tbody').innerHTML=h||`<tr><td colspan="${COLS.length}"><div class="empty">No project matches these filters.</div></td></tr>`;
+ $$('#tbl tr.gh').forEach(r=>r.onclick=()=>{const v=r.dataset.g;GC.has(v)?GC.delete(v):GC.add(v);render()});
  $$('tr.m').forEach(r=>r.onclick=()=>edit(+r.dataset.id))}
 /* ---------- project panel ---------- */
-let cur=null,isNew=false,tab='tl';
+let cur=null,isNew=false,tab='tl',dirty=false,pushed=false;
 const FLD=[['name','Project / customer','text','w'],['stage','Stage','sel:'+STAGES],['type','Type','sel:'+TYPES],['pri','Priority','sel:'+PRIS],['year','Pipeline year','sel:2025,2026,2027'],['dist','District','text'],['loc','Location','text'],['_s','Contact person'],['cname','Contact person','text'],['cdes','Designation','text'],['phone','Phone / mobile','text'],['wa','WhatsApp number','text'],['email','Email','text'],['cname2','Second contact (name & phone)','text','w'],['_s','Location & map'],['addr','Full address','text','w'],['gmap','Google Maps link','text','w'],['lat','Latitude','num'],['lng','Longitude','num'],
 ['_s','Capacity'],['ac','AC (kW)','num'],['dc','DC (kWp)','num'],['bkw','BESS (kW)','num'],['bkwh','BESS (kWh)','num'],['tr','Transformer (kVA)','num','g-svg'],['apfc','Existing APFC (kVAr)','num','g-svg'],['svgk','Proposed SVG size (kVAr)','num','g-svg'],['pv','Existing solar PV (kW AC)','num','g-svg'],['cap','Scope / capacity note','text','w'],
 ['_s','Quotation'],['ref','Latest quotation ref.','text'],['nrev','Quote versions','num'],['first','First submission','date'],['latest','Latest submission','date'],
 ['_s','Follow-up'],['next','Next step','text','w'],['contact','Customer contact (notes)','area','w'],['flag','Data check note','text','w'],['_s','Site details'],['roof','Roof type','sel:Not surveyed,RCC,PEB / metal sheet,Ground mount,Carport,Mixed'],['area','Available roof / land area (m²)','num'],['util','Utility','sel:Not known,DESCO,DPDC,NESCO,WZPDCL,BREB-PBS,Other'],['volt','Supply voltage','text'],['sload','Sanctioned load (kW)','num'],['bill','Monthly electricity bill (BDT)','num'],['gen','Generator / existing system','text','w'],['_s','Site survey'],['sstat','Survey status','sel:Not planned,Planned,Done,Report submitted'],['sdate','Survey date','date'],['sby','Surveyed by','text'],['snote','Survey findings / remarks','area','w'],['_s','Commercial'],['val','Estimated project value (BDT)','num'],['eorder','Expected order date','date'],['dm','Decision maker','text'],['comp','Competitors','text'],['pay','Payment terms / financing','text','w']];
-function setTab(t){tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['tl','dt','fl'].forEach(x=>$('#p-'+x).classList.toggle('on',t===x));$('#dfoot').classList.toggle('hide',t!=='dt'&&!isNew);$('#save').classList.toggle('hide',t!=='dt')}
+function setTab(t){tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['tl','dt','fl'].forEach(x=>$('#p-'+x).classList.toggle('on',t===x));$('#save').classList.toggle('hide',t!=='dt');$('#del').classList.toggle('hide',isNew||t!=='dt')}
 $$('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 function head(){const p=cur;setTimeout(()=>{if(cur){dqa();dsum()}});$('#dt').innerHTML=isNew?'New project':av(p,26)+esc(p.name);$('#tabFl').textContent='Files'+(!isNew&&(p.files||[]).length?` (${p.files.length})`:'');
  $('#dch').innerHTML=isNew?'':`${chip(p.stage)}<span class="chip" style="--bb:rgba(255,255,255,.14);--cc:#fff">${esc(p.type)}</span><span class="chip" style="--bb:rgba(255,255,255,.14);--cc:#fff"><i class="dot p-${esc(p.pri)}"></i>${esc(p.pri)} priority</span>`;
@@ -431,16 +554,21 @@ function edit(id,t){isNew=id==null;cur=isNew?{sn:Math.max(0,...S.projects.map(p=
   if(t.startsWith('sel:'))c=`<select data-k="${k}">${t.slice(4).split(',').map(o=>`<option ${String(v)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   else if(t==='area')c=`<textarea data-k="${k}">${esc(v)}</textarea>`;else c=`<input data-k="${k}" type="${t==='num'?'number':t==='date'?'date':'text'}" ${t==='num'?'step="any"':''} value="${esc(v)}">`;
   return `<div class="${w||''}"><label>${l}</label>${c}</div>`}).join('');
- fsync();$('#form [data-k=type]').onchange=fsync;$('#del').classList.toggle('hide',isNew);setTab(isNew?'dt':(t||'tl'));$('#ov').classList.add('on');$('#dr').classList.add('on');$('#p-tl').parentElement.scrollTop=0}
-function close(){$('#ov').classList.remove('on');$('#dr').classList.remove('on');cur=null;if(later){const s=later;later=null;applyData(s)}}
+ fsync();$('#form [data-k=type]').onchange=fsync;$('#del').classList.toggle('hide',isNew);setTab(isNew?'dt':(t||'tl'));$('#ov').classList.add('on');$('#dr').classList.add('on');$('#p-tl').parentElement.scrollTop=0;dirty=false;$('#form').oninput=()=>{dirty=true};if(!pushed){try{history.pushState({p:1},'')}catch(e){}pushed=true}}
+function close(fromPop){if(!$('#dr').classList.contains('on'))return;
+ const typed=$('#ux')&&$('#ux').value.trim();
+ if((dirty||typed)&&!confirm('You have unsaved text on this project. Close without saving?')){if(fromPop===true){try{history.pushState({p:1},'')}catch(e){}pushed=true}return}
+ $('#ov').classList.remove('on');$('#dr').classList.remove('on');cur=null;dirty=false;
+ if(pushed){pushed=false;if(fromPop!==true){try{history.back()}catch(e){}}}
+ if(later){const s=later;later=null;applyData(s)}}
 $('#save').onclick=()=>{const old=isNew?null:{...cur};const o={};$$('#form [data-k]').forEach(e=>{const k=e.dataset.k;let v=e.value;if(e.type==='number')v=v===''?null:+v;else if(e.type==='date')v=v||null;else if(k==='year')v=+v;o[k]=v});
  if(!String(o.name).trim()){toast('Project name is required');return}
  o.name=o.name.trim();const newStage=o.stage;
  if(isNew){Object.assign(cur,o);cur.updates=[{id:nid(),date:today(),type:'Note',text:'Project added to the pipeline.',t:new Date().toISOString()}];cur.note='Project added to the pipeline.';S.projects.push(cur)}
  else{delete o.stage;Object.assign(cur,o);if(newStage!==old.stage)addUpd(cur,{type:'Stage change',text:'Stage changed from the details form.',to:newStage})}
- persist('Saved');isNew=false;head();timeline();filesPane();setTab('tl');render()};
-$('#del').onclick=()=>{if(confirm(`Delete "${cur.name}" and its whole update history? This cannot be undone (restore from a backup if needed).`)){S.projects=S.projects.filter(p=>p!==cur);persist('Deleted');close();render()}};
-['#cancel','#dx','#ov'].forEach(s=>$(s).onclick=close);document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ persist('Saved');dirty=false;isNew=false;head();timeline();filesPane();setTab('tl');render()};
+$('#del').onclick=()=>{if(confirm(`Delete "${cur.name}" and its whole update history? This cannot be undone (restore from a backup if needed).`)){S.projects=S.projects.filter(p=>p!==cur);persist('Deleted');dirty=false;close();render()}};
+['#cancel','#dx','#dback','#ov'].forEach(s=>$(s).onclick=()=>close());document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});window.addEventListener('popstate',()=>{if($('#dr').classList.contains('on'))close(true)});
 $('#add').onclick=()=>edit(null);
 $('#bexp').onclick=e=>{e.stopPropagation();$('#mexp').classList.toggle('open')};document.addEventListener('click',()=>$('#mexp').classList.remove('open'));
 function dl(name,mime,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:mime}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
