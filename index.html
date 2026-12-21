@@ -911,4 +911,24 @@ ghUI=function(msg){ghUI0(msg);const r=$('#ghr'),b=$('#ghb');if(!r||!b)return;
  const go=b.onclick;b.onclick=()=>{try{localStorage.setItem(RK,r.value.trim())}catch(e){}go()};
  b.insertAdjacentHTML('afterend',`<div style="margin-top:12px;font-size:13px;line-height:1.7"><b>নতুন token লাগলে</b><br>১. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">এখানে চাপুন</a> (নিজের GitHub account-এ)<br>২. নাম দিন নিজের নাম + কম্পিউটার, Expiration লম্বা সময় দিন<br>৩. শুধু ডেটা repository, Contents: Read and write<br>৪. Token কপি করে উপরে বসিয়ে Connect চাপুন<br><b>অন্যের token Regenerate বা Delete করবেন না।</b></div>`)};
 if($('#gh'))ghUI()}
+
+/* styled Excel export of the filtered list */
+{const COLS=[['SL','sn',6],['Project / customer','name',34],['Stage','stage',24],['Type','type',13],['Priority','pri',11],['Year','year',7],['District','dist',14],['Address','addr',40],['AC (kW)','ac',11,'n'],['DC (kWp)','dc',11,'n'],['BESS (kW)','bkw',11,'n'],['BESS (kWh)','bkwh',12,'n'],['Quotation ref.','ref',32],['Versions','nrev',9,'n'],['First submission','first',15,'d'],['Latest submission','latest',15,'d'],['Contact person','cname',22],['Designation','cdes',18],['Phone','phone',17],['Email','email',28],['Next step','next',36],['Last update','_date',13,'d'],['Latest note','_note',50],['Files','_files',7,'n']];
+function val(p,k,t){let v=k==='_date'?lastDate(p):k==='_note'?((ups(p)[0]||{}).text||p.note):k==='_files'?(p.files||[]).length:k==='addr'?(p.addr||p.loc):p[k];
+ if(v==null||v===''||v==='—')return null;if(t==='n')return isNaN(+v)?v:+v;if(t==='d'){const d=new Date(String(v).slice(0,10));return isNaN(d)?v:d}return v}
+async function excel(){try{await lib(CDN+'exceljs/4.4.0/exceljs.min.js','ExcelJS');const rows=list(),wb=new ExcelJS.Workbook;
+ const fill=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}}),line={style:'thin',color:{argb:'FFE5D5D6'}};
+ const sheet=(name,cols,data)=>{const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:3,xSplit:name==='Projects'?2:0}],pageSetup:{orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'3:3'}});
+  cols.forEach((c,i)=>ws.getColumn(i+1).width=c[2]);
+  ws.getCell('A1').value='OESL-BD · '+name;ws.getCell('A1').font={bold:true,size:16,color:{argb:'FF7D1519'}};ws.getRow(1).height=26;
+  ws.getCell('A2').value=`Exported ${fd(today())} · ${rows.length} projects`;ws.getCell('A2').font={color:{argb:'FF777777'}};
+  const h=ws.getRow(3);h.values=cols.map(c=>c[0]);h.height=30;h.eachCell(c=>{c.fill=fill('7D1519');c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true};c.border={bottom:{style:'medium',color:{argb:'FFF0B64A'}}}});
+  data.forEach((d,n)=>{const r=ws.addRow(d);for(let i=0;i<cols.length;i++){const c=r.getCell(i+1),t=cols[i][3];c.alignment={vertical:'top',wrapText:true};c.border={bottom:line,right:line};if(n%2)c.fill=fill('FBF3F3');if(t==='d')c.numFmt='dd-mmm-yy';if(t==='n')c.numFmt='#,##0.##'}});
+  ws.autoFilter={from:{row:3,column:1},to:{row:3+Math.max(data.length,1),column:cols.length}};return ws};
+ sheet('Projects',COLS,rows.map(p=>COLS.map(c=>val(p,c[1],c[3]))));
+ const add=(a,k)=>a.reduce((x,p)=>x+(+p[k]||0),0);
+ sheet('Summary',[['Stage',0,30],['Projects',0,12,'n'],['AC (kW)',0,16,'n'],['DC (kWp)',0,16,'n'],['BESS (kWh)',0,16,'n']],STAGES.map(s=>{const a=rows.filter(p=>p.stage===s);return[s,a.length,add(a,'ac'),add(a,'dc'),add(a,'bkwh')]}));
+ const u=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()])),a=document.createElement('a');a.href=u;a.download='OESL_Projects_'+today()+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Excel file downloaded')}
+ catch(e){toast('Could not create the Excel file. Check your internet connection.')}}
+const b=$('#csvf');b.textContent='⤓ Download Excel (filtered list)';b.onclick=excel}
 </script></body></html>
