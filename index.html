@@ -354,7 +354,7 @@ div:has(>#flk),#flk,#fvk,#fpc{display:none!important}</style><style>#dfoot #canc
    <div class="kpis" id="kpis"></div>
    <div class="grid">
     <div class="card c6"><h2>Deal watch</h2><div class="sub">Negotiation / revision stage · click to open</div><div id="hot"></div></div>
-    <div class="card c6"><h2>Proposals submitted per month</h2><div class="sub">By latest submission date</div><div class="cols" id="cols"></div><div class="xl" id="xl"></div></div>
+    
    </div>
    <h3 class="sech" id="sec-cap"><span>2</span>Capacity &amp; mix <small>what we have quoted</small></h3>
    <div class="grid">
@@ -591,12 +591,7 @@ function overview(all,fs,act){const hold=all.filter(p=>p.stage===STAGES[5]);
  const hot=all.filter(p=>p.stage===STAGES[3]);
  $('#hot').innerHTML=hot.length?hot.map(p=>`<div class="it" data-id="${p.sn}"><b>${av(p,18)}${esc(p.name)}</b><small>${esc([p.ac?fmt(p.ac)+' kW AC':'',p.bkwh?fmt(p.bkwh)+' kWh BESS':''].filter(Boolean).join(' · ')||p.cap||'')}</small><br><small>➜ ${esc(p.next)}</small></div>`).join(''):'<small>No projects in this stage for the current filters.</small>';
  $$('.it').forEach(e=>e.onclick=()=>edit(+e.dataset.id));
- const ds=all.map(p=>p.latest).filter(Boolean).sort();const mc={};
- if(ds.length){let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||(y===ey&&m<=em)){mc[`${y}-${String(m).padStart(2,'0')}`]=0;if(++m>12){m=1;y++}}}
- all.forEach(p=>{if(p.latest)mc[p.latest.slice(0,7)]++});const mx=Math.max(...Object.values(mc),1),ks=Object.keys(mc);
- $('#cols').innerHTML=ks.map(k=>`<div class="col" data-k="${k}"><span>${mc[k]||''}</span><i style="height:${mc[k]/mx*120}px"></i></div>`).join('');
- $('#xl').innerHTML=ks.map(k=>`<span>${MON[+k.slice(5)-1][0]}${k.slice(5)==='01'?'<br>'+k.slice(2,4):''}</span>`).join('');
- $$('.col').forEach(c=>c.onmousemove=e=>tp(e,`<b>${c.dataset.k}</b><br>${mc[c.dataset.k]} proposals`));
+
  const tc=TYPES.map(t=>all.filter(p=>p.type===t).length),tot=Math.max(all.length,1),cc=['var(--t-solar)','var(--t-bess)','var(--t-svg)'];let a=0;
  $('#ring').style.background=`conic-gradient(${tc.map((n,i)=>{const s=a;a+=n/tot*100;return `${cc[i]} ${s}% ${a}%`}).join(',')})`;$('#ring').dataset.c=all.length;
  $('#lg').innerHTML=TYPES.map((t,i)=>`<div><i style="background:${cc[i]}"></i>${t}<b>${tc[i]}</b></div>`).join('');
@@ -894,16 +889,10 @@ const edit1=edit;edit=function(id,t){edit1(id,t);const q=$('#qf');let before={};
 /* dashboard: trimmed cards, new monthly chart and project matrix */
 {const card=id=>document.getElementById(id).closest('.card'),TC=['var(--t-solar)','var(--t-bess)','var(--t-both)','var(--t-svg)'];
 card('hot').classList.add('hide');card('capBars').classList.add('hide');
-const mon=card('cols'),mix=card('ring');mon.classList.replace('c6','c12');mix.classList.replace('c3','c12');card('distBars').classList.replace('c3','c12');
+const mix=card('ring');mix.classList.replace('c3','c12');card('distBars').classList.replace('c3','c12');
 $('#sec-cap').innerHTML='<span>2</span>Project mix <small>by type, stage and district</small>';
-mon.innerHTML='<h2>Proposals submitted per month</h2><div class="sub">Last 12 months, by latest submission date and project type</div><div id="pm"></div><div hidden><div id="cols"></div><div id="xl"></div></div>';
 mix.innerHTML='<h2>Project matrix</h2><div class="sub">Type by stage · click a number to open that list</div><div id="mx"></div><div hidden><div id="ring"></div><div id="lg"></div></div>';
-function extra(){const all=list(),now=new Date(),ks=[];
- for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);ks.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`)}
- const data=ks.map(k=>TYPES.map(t=>all.filter(p=>p.type===t&&(p.latest||'').startsWith(k)).length)),tot=data.map(a=>a.reduce((x,y)=>x+y,0)),max=Math.max(1,...tot),sum12=tot.reduce((x,y)=>x+y,0),best=tot.indexOf(Math.max(...tot)),nm=k=>MON[+k.slice(5)-1]+' '+k.slice(2,4);
- $('#pm').innerHTML=`<div class="ms"><div><b>${sum12}</b>in 12 months</div><div><b>${tot[11]}</b>this month</div><div><b>${tot[10]}</b>last month</div><div><b>${sum12?nm(ks[best]):'–'}</b>busiest month</div></div>
- <div class="mc">${ks.map((k,i)=>`<div title="${nm(k)}: ${TYPES.map((t,j)=>t+' '+data[i][j]).join(', ')}"><b>${tot[i]||''}</b><span style="height:${tot[i]/max*150}px">${data[i].map((n,j)=>n?`<i style="flex:${n};background:${TC[j]}"></i>`:'').join('')}</span><small>${nm(k)}</small></div>`).join('')}</div>
- <div class="ml">${TYPES.map((t,j)=>`<span><i style="background:${TC[j]}"></i>${t}</span>`).join('')}</div>`;
+function extra(){const all=list();
  const grid=TYPES.map(t=>STAGES.map(s=>all.filter(p=>p.type===t&&p.stage===s).length)),top=Math.max(1,...grid.flat()),add=a=>a.reduce((x,y)=>x+y,0),mw=a=>fmt(a.reduce((x,p)=>x+(+p.ac||0),0)/1000),mwh=a=>fmt(a.reduce((x,p)=>x+(+p.bkwh||0),0)/1000);
  $('#mx').innerHTML=`<div style="overflow-x:auto"><table class="mt2"><thead><tr><th>Type</th>${STAGES.map(s=>`<th>${s}</th>`).join('')}<th>Total</th><th>AC MW</th><th>BESS MWh</th></tr></thead><tbody>${TYPES.map((t,i)=>{const a=all.filter(p=>p.type===t);return `<tr><th><i style="background:${TC[i]}"></i>${t}</th>${grid[i].map((n,j)=>`<td>${n?`<button data-t="${i}" data-s="${j}" style="background:color-mix(in srgb,${TC[i]} ${12+n/top*38}%,transparent)">${n}</button>`:'·'}</td>`).join('')}<td><b>${a.length}</b></td><td>${mw(a)}</td><td>${mwh(a)}</td></tr>`}).join('')}
  <tr><th>Total</th>${STAGES.map((s,j)=>`<td><b>${add(grid.map(r=>r[j]))}</b></td>`).join('')}<td><b>${all.length}</b></td><td><b>${mw(all)}</b></td><td><b>${mwh(all)}</b></td></tr></tbody></table></div>`;
