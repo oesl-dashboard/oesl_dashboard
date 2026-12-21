@@ -862,7 +862,7 @@ const render0=render;render=function(...a){const r=render0(...a);extra();return 
 const TK='oesl_deleted_files';let dead;try{dead=new Set(JSON.parse(localStorage.getItem(TK)||'[]'))}catch(e){dead=new Set}
 const delFile0=delFile;delFile=function(m){dead.add(m.id);try{localStorage.setItem(TK,JSON.stringify([...dead].slice(-500)))}catch(e){}return delFile0(m)};
 let busyUp=0;
-const persist0=persist;persist=function(msg){later=null;persist0(msg)};
+const persist0=persist;persist=function(msg){if(later){later=null;ETAG=null}persist0(msg)};
 const applyData0=applyData;applyData=function(o){if(loaded&&(busyUp||pend)){ETAG=null;return}
  applyData0(o);let n=0;S.projects.forEach(p=>{if(!p.files)return;const k=p.files.filter(m=>!dead.has(m.id));n+=p.files.length-k.length;p.files=k});if(n&&GH&&GH.write){persist();render()}};
 const box=document.createElement('div');box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99;width:min(320px,calc(100vw - 32px));max-height:40vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;font-size:12.5px;display:none';document.body.append(box);
@@ -903,4 +903,12 @@ function redraw(only){(only?[only]:CAN).forEach(id=>{const el=document.getElemen
 clearPicks=function(){redraw()};
 const filesPane0=filesPane;filesPane=function(){filesPane0();redraw('fli')};
 const dsum1=dsum;dsum=function(){dsum1();redraw('srp')};}
+
+/* easier sign-in: repo remembered, steps and token link on screen */
+{const RK='oesl_repo',ghUI0=ghUI;
+ghUI=function(msg){ghUI0(msg);const r=$('#ghr'),b=$('#ghb');if(!r||!b)return;
+ try{r.value=r.value||localStorage.getItem(RK)||''}catch(e){}
+ const go=b.onclick;b.onclick=()=>{try{localStorage.setItem(RK,r.value.trim())}catch(e){}go()};
+ b.insertAdjacentHTML('afterend',`<div style="margin-top:12px;font-size:13px;line-height:1.7"><b>নতুন token লাগলে</b><br>১. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">এখানে চাপুন</a> (নিজের GitHub account-এ)<br>২. নাম দিন নিজের নাম + কম্পিউটার, Expiration লম্বা সময় দিন<br>৩. শুধু ডেটা repository, Contents: Read and write<br>৪. Token কপি করে উপরে বসিয়ে Connect চাপুন<br><b>অন্যের token Regenerate বা Delete করবেন না।</b></div>`)};
+if($('#gh'))ghUI()}
 </script></body></html>
