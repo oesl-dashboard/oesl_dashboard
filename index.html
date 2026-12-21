@@ -592,7 +592,7 @@ function overview(all,fs,act){const hold=all.filter(p=>p.stage===STAGES[5]);
  bars('#capBars',STAGES.map((s,i)=>({n:s,v:sum(fs.filter(p=>p.stage===s),'ac')/1000,on:F.stage.has(s),c:col(i)})),stageClick,1,' MW');
  bars('#bessBars',STAGES.map((s,i)=>({n:s,v:sum(fs.filter(p=>p.stage===s),'bkwh')/1000,on:F.stage.has(s),c:col(i)})),stageClick,1,' MWh');
  const hot=all.filter(p=>p.stage===STAGES[3]);
- $('#hot').innerHTML=hot.length?hot.map(p=>`<div class="it" data-id="${p.sn}"><b>${av(p,18)}${esc(p.name)}</b><small>${esc(p.cap||[p.ac?fmt(p.ac)+' kW AC':'',p.bkwh?fmt(p.bkwh)+' kWh BESS':''].filter(Boolean).join(' · '))}</small><br><small>➜ ${esc(p.next)}</small></div>`).join(''):'<small>No projects in this stage for the current filters.</small>';
+ $('#hot').innerHTML=hot.length?hot.map(p=>`<div class="it" data-id="${p.sn}"><b>${av(p,18)}${esc(p.name)}</b><small>${esc([p.ac?fmt(p.ac)+' kW AC':'',p.bkwh?fmt(p.bkwh)+' kWh BESS':''].filter(Boolean).join(' · ')||p.cap||'')}</small><br><small>➜ ${esc(p.next)}</small></div>`).join(''):'<small>No projects in this stage for the current filters.</small>';
  $$('.it').forEach(e=>e.onclick=()=>edit(+e.dataset.id));
  const ds=all.map(p=>p.latest).filter(Boolean).sort();const mc={};
  if(ds.length){let[y,m]=ds[0].split('-').map(Number);const[ey,em]=ds[ds.length-1].split('-').map(Number);while(y<ey||(y===ey&&m<=em)){mc[`${y}-${String(m).padStart(2,'0')}`]=0;if(++m>12){m=1;y++}}}
@@ -626,9 +626,8 @@ function table(rows){const k=sort.k;
 /* ---------- project panel ---------- */
 let cur=null,isNew=false,tab='tl',dirty=false,pushed=false;
 const FLD=[['name','Project / customer','text','w'],['stage','Stage','sel:'+STAGES],['type','Type','sel:'+TYPES],['pri','Priority','sel:'+PRIS],['year','Pipeline year','sel:2025,2026,2027'],['dist','District','text'],['loc','Location','text'],['_s','Contact person'],['cname','Contact person','text'],['cdes','Designation','text'],['phone','Phone / mobile','text'],['wa','WhatsApp number','text'],['email','Email','text'],['cname2','Second contact (name & phone)','text','w'],['_s','Location & map'],['addr','Full address','text','w'],['gmap','Google Maps link','text','w'],['lat','Latitude','num'],['lng','Longitude','num'],
-['_s','Capacity'],['ac','AC (kW)','num'],['dc','DC (kWp)','num'],['bkw','BESS (kW)','num'],['bkwh','BESS (kWh)','num'],['tr','Transformer (kVA)','num','g-svg'],['apfc','Existing APFC (kVAr)','num','g-svg'],['svgk','Proposed SVG size (kVAr)','num','g-svg'],['pv','Existing solar PV (kW AC)','num','g-svg'],['cap','Scope / capacity note','text','w'],
 ['_s','Quotation'],
-['_s','Follow-up'],['next','Next step','text','w'],['contact','Customer contact (notes)','area','w'],['flag','Data check note','text','w'],['_s','Site details'],['roof','Roof type','sel:Not surveyed,RCC,PEB / metal sheet,Ground mount,Carport,Mixed'],['area','Available roof / land area (m²)','num'],['util','Utility','sel:Not known,DESCO,DPDC,NESCO,WZPDCL,BREB-PBS,Other'],['volt','Supply voltage','text'],['sload','Sanctioned load (kW)','num'],['bill','Monthly electricity bill (BDT)','num'],['gen','Generator / existing system','text','w'],['_s','Site survey'],['sstat','Survey status','sel:Not planned,Planned,Done,Report submitted'],['sdate','Survey date','date'],['sby','Surveyed by','text'],['snote','Survey findings / remarks','area','w'],['_s','Commercial'],['val','Estimated project value (BDT)','num'],['eorder','Expected order date','date'],['dm','Decision maker','text'],['comp','Competitors','text'],['pay','Payment terms / financing','text','w']];
+['_s','Follow-up'],['next','Next step','text','w'],['contact','Customer contact (notes)','area','w'],['flag','Data check note','text','w'],['_s','Site details'],['tr','Transformer (kVA)','num','g-svg'],['apfc','Existing APFC (kVAr)','num','g-svg'],['pv','Existing solar PV (kW AC)','num','g-svg'],['cap','Scope note','text','w'],['roof','Roof type','sel:Not surveyed,RCC,PEB / metal sheet,Ground mount,Carport,Mixed'],['area','Available roof / land area (m²)','num'],['util','Utility','sel:Not known,DESCO,DPDC,NESCO,WZPDCL,BREB-PBS,Other'],['volt','Supply voltage','text'],['sload','Sanctioned load (kW)','num'],['bill','Monthly electricity bill (BDT)','num'],['gen','Generator / existing system','text','w'],['_s','Site survey'],['sstat','Survey status','sel:Not planned,Planned,Done,Report submitted'],['sdate','Survey date','date'],['sby','Surveyed by','text'],['snote','Survey findings / remarks','area','w'],['_s','Commercial'],['val','Estimated project value (BDT)','num'],['eorder','Expected order date','date'],['dm','Decision maker','text'],['comp','Competitors','text'],['pay','Payment terms / financing','text','w']];
 function setTab(t){tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['tl','dt','fl'].forEach(x=>$('#p-'+x).classList.toggle('on',x==='fl'?(t==='tl'||t==='fl'):t===x));$('#p-cap').classList.toggle('on',t==='tl');$('#save').classList.toggle('hide',t==='fl');$('#del').classList.toggle('hide',isNew||t!=='dt')}
 $$('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 function head(){const p=cur;setTimeout(()=>{if(cur){dqa();dsum()}});$('#dt').innerHTML=isNew?'New project':av(p,26)+esc(p.name);$('#tabFl').textContent='Files'+(!isNew&&(p.files||[]).length?` (${p.files.length})`:'');
@@ -640,7 +639,7 @@ const capKeys=t=>t==='SVG'?['svgk','skw','skwh']:t==='BESS'||t==='SESS'?['bkw','
 const capText=c=>Object.keys(CAPD).filter(k=>c&&c[k]!=null).map(k=>CAPD[k][0]+' '+fmt(c[k],2)+' '+CAPD[k][1]).join(' · ');
 const capInputs=(p,src)=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">`+capKeys(p.type).map(k=>`<div><label style="font-size:11px;color:var(--mute);font-weight:650;text-transform:uppercase;letter-spacing:.4px">${CAPD[k][0]} (${CAPD[k][1]})</label><input type="number" step="any" data-c="${k}" value="${src&&src[k]!=null?src[k]:''}" style="width:100%"></div>`).join('')+`</div>`;
 const readCap=el=>{const o={};el.querySelectorAll('[data-c]').forEach(e=>{if(e.value!==''&&!isNaN(+e.value))o[e.dataset.c]=+e.value});return o};
-function recapProject(p){const us=tlAll(p).filter(u=>u.cap).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.t||'').localeCompare(b.t||''));if(us.length)Object.assign(p,us[us.length-1].cap)}
+function recapProject(p){const us=tlAll(p).filter(u=>u.cap).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.t||'').localeCompare(b.t||''));us.forEach(u=>Object.assign(p,u.cap))}
 function timeline(){const p=cur;if(isNew){$('#p-tl').innerHTML='<div class="empty">Fill in the details and save the project — then you can log updates here.</div>';return}
  const us=tlAll(p);
  $('#p-tl').innerHTML=`<details class="comp"><summary><b>＋ Log a new update</b> <small style="color:var(--mute)">(click to open)</small></summary><div class="g"><div><label>Date</label><input type="date" id="ud" value="${today()}"></div><div><label>Type</label><select id="ut">${UT.slice(0,7).map(u=>`<option>${u[0]}</option>`).join('')}</select></div><div><label>Move stage to</label><select id="us"><option value="">Keep current stage</option>${STAGES.filter(s=>s!==p.stage).map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>
@@ -756,7 +755,7 @@ function tlAll(p){const v=[];if(p.first)v.push({id:'v1',v:1,cap:(p.vcap||{}).v1,
 
 const FKF=[...FK,'Update attachment'];let fpc='';const kd=m=>FKF.includes(m.kind)?m.kind:'Update attachment';
 $('#fvc').onchange=$('#fvt').onchange=render;
-function fsync(){const t=$('#dr [data-k=type]').value==='SVG';['ac','dc','bkw','bkwh'].forEach(k=>$('#dr [data-k='+k+']').parentElement.classList.toggle('hide',t));['tr','apfc','svgk','pv'].forEach(k=>$('#dr [data-k='+k+']').parentElement.classList.toggle('hide',!t))}
+function fsync(){const t=$('#dr [data-k=type]').value==='SVG';['tr','apfc','pv'].forEach(k=>$('#dr [data-k='+k+']').parentElement.classList.toggle('hide',!t))}
 async function stg(){const el=$('#stg');const t=S.projects.reduce((a,p)=>a+(p.files||[]).reduce((x,m)=>x+(m.size||0),0),0);el.textContent=`Files are stored in the private GitHub data repository · ${(t/1048576).toFixed(1)} MB in total`}
 let SVGF={};
 function fixSvgf(){S.projects.forEach(p=>{const d=SVGF[p.name];if(d&&p.tr==null&&p.apfc==null&&p.pv==null)Object.assign(p,d)})}
@@ -819,7 +818,7 @@ reconnect();
 {const drop=['loc','lat','lng','wa','cname2'];
 for(let i=FLD.length-1;i>=0;i--){const [k,l]=FLD[i];if(drop.includes(k)||(k==='_s'&&(l==='Location & map'||l==='Quotation')))FLD.splice(i,1)}
 const lab={addr:'Address',gmap:'Google Maps link or lat, long',contact:'Other contacts / notes',phone:'Phone / WhatsApp'};
-FLD.forEach(f=>{if(lab[f[0]])f[1]=lab[f[0]];if(f[0]==='_s'&&f[1]==='Contact person')f[1]='Contact & address';if(f[0]==='_s'&&f[1]==='Capacity')f[1]='Latest Capacity'})}
+FLD.forEach(f=>{if(lab[f[0]])f[1]=lab[f[0]];if(f[0]==='_s'&&f[1]==='Contact person')f[1]='Contact & address';})}
 const inp=k=>$('#dr [data-k="'+k+'"]');
 const lib=(u,g)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
@@ -1078,7 +1077,7 @@ const fr=fbarRender;fbarRender=function(all){fr(all);if(synced())$$('#qv .qvb').
  t0(g,v)}}
 
 /* "Solar + BESS" is no longer a type: such projects count as Solar */
-{const r0=render;render=function(...a){S.projects.forEach(p=>{if(p.type==='Solar + BESS')p.type='Solar'});return r0(...a)};render()}
+{const r0=render;render=function(...a){S.projects.forEach(p=>{if(p.type==='Solar + BESS')p.type='Solar';recapProject(p)});return r0(...a)};render()}
 
 /* fields follow the selected type */
 {const at=FLD.findIndex(x=>x[0]==='cap');FLD.splice(at,0,['skw','SVG (kW)','num','g-svg'],['skwh','SVG (kWhr)','num','g-svg']);
