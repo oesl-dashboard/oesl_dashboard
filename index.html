@@ -796,6 +796,32 @@ const save0=$('#save').onclick;$('#save').onclick=async e=>{const p=cur,a=inp('a
  if(!inp('name').value.trim())return save0(e);
  p.loc=a;p.cname2='';if(!p.wa||p.wa===p.phone)p.wa=ph;
  if(g.value!==g.defaultValue){const m=g.value.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);p.coords=null;p.lat=m?+m[1]:null;p.lng=m?+m[2]:null}
- pending=null;save0(e);if(f)await saveFiles(p,[f],{kind:'Other'})};
+ pending=null;save0(e);if(f)await saveFiles(p,f,{kind:'Other'})};
 const dsum0=dsum;dsum=function(){dsum0();const c=$('#dsum .sc > div');if(c)c.querySelectorAll(':scope > h4:first-child, :scope > h4:first-child + *, :scope > .cl').forEach(x=>x.remove())};
+
+/* file picking: many files, add in several goes, remove before upload */
+const PICK=['fli','fvf','ufl','srp','qf'];
+function chips(el){let box=el._box;const host=el.closest('label')||el;
+ if(!box||!box.isConnected){box=el._box=document.createElement('div');box.className='att';box.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:6px';host.after(box)}
+ box.innerHTML='';(el._list||[]).forEach((f,i)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.title='Remove';b.textContent=f.name+'  ✕';
+  b.onclick=()=>{el._list.splice(i,1);sync(el);chips(el);if(el.id==='qf')el._fill()};box.append(b)});
+ if(el.id==='srp'&&el._list.length){const u=document.createElement('button');u.type='button';u.className='btn p';u.textContent='Upload '+el._list.length+' file(s)';
+  u.onclick=async()=>{u.disabled=true;const p=cur;await saveFiles(p,[...el._list],{kind:'Site survey report'});if(cur===p){head();filesPane()}render()};box.append(u)}}
+function sync(el){const d=new DataTransfer;el._list.forEach(f=>d.items.add(f));el.files=d.files}
+document.addEventListener('change',e=>{const el=e.target;if(el.type!=='file'||!PICK.includes(el.id))return;
+ const key=f=>f.name+f.size+f.lastModified,list=el._list||[];
+ [...el.files].forEach(f=>{if(!list.some(x=>key(x)===key(f)))list.push(f)});el._list=list;sync(el);chips(el);
+ if(el.id==='srp'||el.id==='qf')e.stopPropagation();if(el.id==='qf')el._fill()},true);
+function clearPicks(fs){PICK.forEach(id=>{const el=document.getElementById(id);if(el&&el._list&&el._list.some(f=>fs.includes(f))){el._list=[];el.value='';if(el._box)el._box.innerHTML=''}})}
+const saveFiles1=saveFiles;saveFiles=async function(p,fs,o){await saveFiles1(p,fs,o);clearPicks(fs)};
+const edit1=edit;edit=function(id,t){edit1(id,t);const q=$('#qf');let before={};
+ q.multiple=true;q._list=[];
+ q._fill=async()=>{const run=q._run=(q._run||0)+1,quotes=[];
+  for(const f of q._list){const x=await readQuote(f);if(x)quotes.push(x)}
+  if(run!==q._run)return;
+  for(const k in before)if(inp(k))inp(k).value=before[k];before={};
+  const now={...cur};$$('#form [data-k]').forEach(x=>now[x.dataset.k]=x.value);
+  quotes.sort((a,b)=>(a.latest||'').localeCompare(b.latest||''));
+  quotes.forEach(x=>merge(now,x).forEach(k=>{const i=inp(k);if(i){if(!(k in before))before[k]=i.value;i.value=now[k]}}));
+  pending=q._list.length?[...q._list]:null;dirty=true;toast(Object.keys(before).length+' details filled from '+q._list.length+' file(s). Press Save details.')}};
 </script></body></html>
