@@ -348,7 +348,7 @@ div:has(>#flk),#flk,#fvk,#fpc{display:none!important}</style><style>#dfoot #canc
  </div>
  <section id="v-overview">
    <div id="wel"></div>
-   <div class="jump"><button data-j="sec-pipe">① Pipeline</button><button data-j="sec-cap">② Capacity &amp; mix</button><button data-j="sec-spec">③ SVG &amp; storage offers</button><button data-j="sec-act">④ Latest activity</button></div>
+   <div class="jump"><button data-j="sec-pipe">① Pipeline</button><button data-j="sec-cap">② Capacity &amp; mix</button><button data-j="sec-act">③ Latest activity</button></div>
    <h3 class="sech" id="sec-pipe"><span>1</span>Pipeline <small>where every project stands</small></h3>
    <div class="hero"><h2>Pipeline at a glance</h2><div class="sub">Number of projects at each stage · click a stage to filter (click several to combine)</div><div class="fun" id="fun"></div></div>
    <div class="kpis" id="kpis"></div>
@@ -362,10 +362,7 @@ div:has(>#flk),#flk,#fvk,#fpc{display:none!important}</style><style>#dfoot #canc
     <div class="card c3"><h2>Project type mix</h2><div class="sub">Share of projects</div><div class="donut"><div class="ring" id="ring"></div><div class="lg" id="lg"></div></div></div>
     <div class="card c3"><h2>Top districts</h2><div class="sub">Click to filter (click several to combine)</div><div id="distBars"></div></div>
    </div>
-   <h3 class="sech" id="sec-spec"><span>3</span>SVG &amp; storage offers <small>specialised product lines</small></h3>
-   <div class="grid"><div class="card c12" id="svgc"></div></div>
-   <div class="grid"><div class="card c12" id="sessc"></div></div>
-   <h3 class="sech" id="sec-act"><span>4</span>Latest activity <small>what the team logged most recently</small></h3>
+   <h3 class="sech" id="sec-act"><span>3</span>Latest activity <small>what the team logged most recently</small></h3>
    <div class="grid"><div class="card c12"><h2>Latest updates across projects</h2><div class="sub">Click to open the project</div><div class="feed" id="act"></div></div></div>
   </section>
  <section id="v-files" class="hide"><div class="pb"><span class="led"></span><b>FILES &amp; MEETINGS</b><small>Site survey reports, quotations, meeting photos</small><i class="wvh"></i></div><div class="card" style="margin-bottom:14px"><h2>Upload files</h2><div class="sub">Meeting photos, notes, quotations, drawings. Anyone with edit access can upload; everyone sees the files. Images are saved as PDF automatically. Click any file to open it.</div><div class="f2"><select id="fvp"></select><select id="fvk"></select><input type="file" id="fvf" multiple><button class="btn p" id="fvu">Save</button></div></div><div class="card" style="margin-bottom:14px"><div class="f2"><b>Show</b><select id="fvc"></select><select id="fvt"></select><span id="fcount"></span></div><div class="sub" id="stg" style="margin:8px 0 0"></div><div class="f2" id="dirui" style="margin-top:10px"></div></div><div id="flist"></div></section>
@@ -744,7 +741,7 @@ function filesView(all){const sp=$('#fvp'),v=sp.value;sp.innerHTML=all.map(p=>`<
  $$('.fh').forEach(h=>h.onclick=()=>edit(+h.dataset.id,'tl'));stg();dirUI()}
 $('#fvu').onclick=async()=>{const p=S.projects.find(x=>x.sn==$('#fvp').value),fs=[...$('#fvf').files];if(!p||!fs.length){toast('Choose a project and files');return}await saveFiles(p,fs,{kind:$('#fvk').value});$('#fvf').value='';toast(fs.length+' file(s) saved');render()};
 let SVGD={};
-function svgCard(){const ps=list().filter(p=>p.type==='SVG'),el=$('#svgc');el.parentElement.classList.toggle('hide',!ps.length);if(!ps.length)return;
+function svgCard(){const ps=list().filter(p=>p.type==='SVG'),el=$('#svgc');if(!el)return;el.parentElement.classList.toggle('hide',!ps.length);if(!ps.length)return;
  el.innerHTML='<h2>⚡ SVG / reactive compensation projects</h2><div class="sub">Customer data files received · click a project to open it</div><div class="svgg">'+ps.map(p=>{const d=SVGD[p.name],h=`<div class="svh">${av(p,24)}<b>${esc(p.name)}</b>${chip(p.stage)}</div>`;if(!d)return `<div class="svgp" data-id="${p.sn}">${h}<small>${esc(p.cap)}</small></div>`;const mx=Math.max(...d.e);
  return `<div class="svgp" data-id="${p.sn}">${h}<div class="svk">${d.k.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div><div class="sub" style="margin:12px 0 4px">Monthly grid energy (MWh)</div><div class="cols" style="height:90px">${d.e.map((v,i)=>`<div class="col" title="${d.m[i]}"><span>${(v/1000).toFixed(0)}</span><i style="height:${v/mx*58}px;background:var(--t-svg)"></i></div>`).join('')}</div><div class="xl">${d.m.map(m=>`<span>${m}</span>`).join('')}</div></div>`}).join('')+'</div>';
  $$('.svgp').forEach(e=>e.onclick=()=>edit(+e.dataset.id))}
