@@ -289,6 +289,8 @@ main{padding:10px 16px 24px;max-width:none}
  .drawer.on{transform:none;box-shadow:0 0 0 100vmax rgba(10,4,5,.6)}
 }
 </style><style>
+/* files & meetings page: no filter panel */
+body:has(#v-files:not(.hide)) #fpanel,body:has(#v-files:not(.hide)) #ftog{display:none!important}
 /* register page: fewer filters */
 body:has(#v-register:not(.hide)) #fpanel .fg:has(#fc-stage),
 body:has(#v-register:not(.hide)) #fpanel .fg:has(#fc-type),
