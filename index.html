@@ -1054,4 +1054,24 @@ fsync=function(){const t=$('#form [data-k=type]').value,show={Solar:['ac','dc'],
   if(des)o.cdes=des.replace(/,$/,'');if(org.length)o.contact=org.join(', ');
   delete o.addr;delete o.dist;if(at>=0)o.addr=L.slice(at).join(' ').replace(/\s+/g,' ')}
  return o}}
+
+/* one click: read every uploaded quotation / proposal and fill the empty fields of each project */
+{const b=document.createElement('button');b.className='btn p';b.style.margin='0 0 10px';const LABEL='⚙ Fill all projects from uploaded files';b.textContent=LABEL;$('#v-files .pb').after(b);
+b.onclick=async()=>{if(!GH||!GH.write){toast('You have view access only');return}
+ const todo=S.projects.filter(p=>(p.files||[]).length);if(!todo.length){toast('No uploaded files found');return}
+ if(!confirm('Read all uploaded files of '+todo.length+' projects and fill empty fields? A backup will be downloaded first. Keep this page open.'))return;
+ dl(`OESL_backup_before_fill_${today()}.json`,'application/json',JSON.stringify({...S,cfg:{svgd:SVGD,svgf:SVGF}},null,1));
+ b.disabled=true;const found=[],bad=[];let i=0;
+ for(const p of todo){b.textContent=`Reading ${++i} / ${todo.length}: ${p.name}`;const qs=[];
+  for(const m of p.files){if(!/\.(pdf|docx|xlsx|xls)$/i.test(m.name)||m.img){bad.push([p.sn,p.name,m.name,'photo or unsupported format']);continue}
+   try{const blob=await getBlob(m),t=await textOf({name:m.name,arrayBuffer:()=>blob.arrayBuffer()});
+    if(t.replace(/\s/g,'').length<40){bad.push([p.sn,p.name,m.name,'scan: no readable text']);continue}
+    if(!/quotation|proposal|offer|OESL/i.test(t)){bad.push([p.sn,p.name,m.name,'not a quotation or proposal']);continue}
+    const q=parseQuote(t);delete q.name;qs.push(q)}catch(e){bad.push([p.sn,p.name,m.name,'could not open'])}}
+  if(qs.length)found.push([p.sn,qs.sort((a,c)=>(c.latest||'').localeCompare(a.latest||''))])}
+ const done=[];for(const [sn,qs] of found){const p=S.projects.find(x=>x.sn===sn);if(!p)continue;const all=new Set;qs.forEach(q=>merge(p,q).forEach(k=>all.add(k)));if(all.size)done.push([sn,p.name,[...all].join(' '),'filled'])}
+ if(done.length)persist('Saved');head&&cur&&head();render();
+ const c=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+ dl(`OESL_fill_report_${today()}.csv`,'text/csv;charset=utf-8','\ufeff'+[['SL','Project','File / filled fields','Result'],...done,...bad].map(r=>r.map(c).join(',')).join('\r\n'));
+ b.disabled=false;b.textContent=LABEL;toast(done.length+' projects filled. See the downloaded report.')}}
 </script></body></html>
