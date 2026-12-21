@@ -380,7 +380,7 @@ const encP=p=>p.split('/').map(encodeURIComponent).join('/');
 const safe=t=>String(t).replace(/[^\w.\-]+/g,'_').slice(0,60);
 const R=p=>'/repos/'+GH.repo+p;
 async function ghf(path,o={}){const h={'Authorization':'Bearer '+GH.token,'Accept':o.raw?'application/vnd.github.raw+json':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};if(o.etag)h['If-None-Match']=o.etag;
- return fetch('https://api.github.com'+path,{method:o.m||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store'})}
+ return fetch('https://api.github.com'+path,{method:o.m||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined,cache:'no-store',signal:(window.AbortSignal&&AbortSignal.timeout)?AbortSignal.timeout(300000):undefined})}
 async function ghErr(r){let m=String(r.status);try{m=(await r.json()).message||m}catch(e){}const e=new Error(m);e.status=r.status;return e}
 const b64=async blob=>{const u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const q=fn=>{const r=busy.then(fn);busy=r.catch(()=>{});return r};
@@ -614,7 +614,7 @@ function timeline(){const p=cur;if(isNew){$('#p-tl').innerHTML='<div class="empt
    sv.onclick=async()=>{const fl2=[...tx.querySelector('#efl').files],d=tx.querySelector('.ed').value||null,t=tx.querySelector('.ex').value.trim();
     if(vi){if(id==='v1')p.first=d;else p.latest=d;p.vnote=p.vnote||{};p.vnote[id]=t||undefined}
     else{u.date=d;u.text=t;u.type=tx.querySelector('.et').value;const n=tx.querySelector('.en').value.trim();if(n)u.next=n;else delete u.next;u.edited=new Date().toISOString()}
-    p.updated=new Date().toISOString();persist('Update edited');if(fl2.length)await saveFiles(p,fl2,{kind:'Update attachment',uid:id});head();timeline();filesPane();render()}}})}
+    p.updated=new Date().toISOString();persist('Update edited');if(fl2.length)await saveFiles(p,fl2,{kind:'Update attachment',uid:vi?id:u.id});head();timeline();filesPane();render()}}})}
 function edit(id,t){isNew=id==null;cur=isNew?{sn:Math.max(0,...S.projects.map(p=>p.sn))+1,name:'',stage:STAGES[0],type:'Solar',pri:'Not rated',year:new Date().getFullYear(),dist:'',loc:'',ac:null,dc:null,bkw:null,bkwh:null,cap:'',ref:'',nrev:null,first:null,latest:null,note:'',next:'',contact:'',detail:'',flag:'',coords:null,updates:[]}:S.projects.find(p=>p.sn===id);
  head();timeline();filesPane();
  $('#form').innerHTML=FLD.map(([k,l,t,w])=>{if(k==='_s')return `<div class="sec">${l}</div>`;const v=cur[k]??'';let c;
@@ -650,6 +650,8 @@ $$('#mexp .dd button').forEach(b=>b.onclick=()=>{const a=b.dataset.a,st=today();
 $('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;if(!confirm('Restoring a backup replaces the shared data for everyone. Continue?')){e.target.value='';return}f.text().then(t=>{try{const d=JSON.parse(t);if(!Array.isArray(d.projects))throw 0;S={projects:d.projects,history:[]};S.projects.forEach(migrate);if(d.cfg){SVGD=d.cfg.svgd||SVGD;SVGF=d.cfg.svgf||SVGF;saveCfg()}fixSvgf();persist('Backup restored');render()}catch(x){toast('Not a valid backup file')}});e.target.value=''};
 
 /* ---------- files, logos, SVG ---------- */
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const fdate=f=>{const d=document.getElementById('fld');return (d&&d.value)||(f&&f.lastModified?ymd(new Date(f.lastModified)):today())};
 const FK=['Site survey report','Meeting photo','Meeting notes','Quotation','Technical / drawing','Customer document','Other'];
 const DB=new Promise(r=>{try{const q=indexedDB.open('oesl_files',1);q.onupgradeneeded=()=>q.result.createObjectStore('f',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 const tx=async(m,f)=>{const d=await DB;if(!d)return null;return new Promise(r=>{const t=d.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>r(q&&q.result);t.onerror=t.onabort=()=>r(null)})};
@@ -670,21 +672,21 @@ async function toPdf(f){if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))re
  return{blob:f,name:f.name}}
 async function logoOf(f){const im=await loadImg(f),k=Math.min(1,200/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=im.naturalWidth*k|0||1;c.height=im.naturalHeight*k|0||1;c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/webp',.9)}
 async function saveFiles(p,fs,o={}){if(!GH||!GH.write){toast('You have view access only, so you cannot upload files.');return}p.files=p.files||[];
- for(const f of fs){try{const r=await toPdf(f),id='f'+nid();const lc=await putBlob(p,id,r);p.files.push({id,...lc,name:r.name,size:r.blob.size,date:today(),kind:(typeof o.kind==='function'?o.kind(f):o.kind)||'Other',uid:o.uid||null,by:ME||null,pdf:r.blob.type==='application/pdf',img:!!r.img})}catch(e){toast(e&&e.message?e.message:'Could not save '+f.name)}}persist()}
+ for(const f of fs){try{const r=await toPdf(f),id='f'+nid();const lc=await putBlob(p,id,r);p.files.push({id,...lc,name:r.name,size:r.blob.size,date:(typeof o.date==='function'?o.date(f):o.date)||today(),kind:(typeof o.kind==='function'?o.kind(f):o.kind)||'Other',uid:o.uid||null,by:ME||null,pdf:r.blob.type==='application/pdf',img:!!r.img})}catch(e){toast(e&&e.message?e.message:'Could not save '+f.name)}}persist()}
 async function getBlob(m){const r=await ghf(R('/contents/'+encP(m.path)),{raw:true});if(!r.ok)throw 0;const b=await r.blob();return m.pdf?new Blob([b],{type:'application/pdf'}):b}
 async function openF(m){const w=m.pdf?window.open('','_blank'):null;let b;try{b=await getBlob(m)}catch(e){w&&w.close();toast('File not found or not available to you');return}
  const u=URL.createObjectURL(b);if(w)w.location=u;else{const a=document.createElement('a');a.href=u;a.download=m.name;a.click()}setTimeout(()=>URL.revokeObjectURL(u),120000)}
 const fRow=(p,m)=>`<div class="fi" data-f="${m.id}" data-p="${p.sn}"><span class="ic2">${m.img?'🖼️':m.pdf?'📕':'📎'}</span><div><b>${esc(m.name)}</b><small>${m.kind==='Other'?'':esc(m.kind)+' · '}${fd(m.date)}${m.by&&UN[m.by]?' · '+esc(UN[m.by]):''} · ${Math.max(1,Math.round(m.size/1024))} KB${m.pdf?' · PDF':' · downloads on click'}</small></div><button class="btn" data-x>Delete</button></div>`;
-const attOf=(p,u)=>{const us=tlAll(p),first=us.find(x=>x.date&&x.date===u.date)===u;const a=(p.files||[]).filter(m=>m.uid&&us.some(x=>x.id===m.uid)?m.uid===u.id:(first&&m.date===u.date));return a.length?`<div class="att">${a.map(m=>`<span class="chip s2 fc" data-f="${m.id}" data-p="${p.sn}">${m.pdf?'📕':'📎'} ${esc(m.name)} <b data-x title="Delete file" style="margin-left:6px;opacity:.6">✕</b></span>`).join('')}</div>`:''};
+const attOf=(p,u)=>{const us=tlAll(p),f0=us.find(x=>x.date&&x.date===u.date),first=!!f0&&f0.id===u.id;const a=(p.files||[]).filter(m=>m.uid&&us.some(x=>x.id===m.uid)?m.uid===u.id:(first&&(m.date||today())===u.date));return a.length?`<div class="att">${a.map(m=>`<span class="chip s2 fc" data-f="${m.id}" data-p="${p.sn}">${m.pdf?'📕':'📎'} ${esc(m.name)} <b data-x title="Delete file" style="margin-left:6px;opacity:.6">✕</b></span>`).join('')}</div>`:''};
 document.addEventListener('click',e=>{const r=e.target.closest('[data-f]');if(!r)return;const p=S.projects.find(x=>x.sn==r.dataset.p),m=p&&(p.files||[]).find(x=>x.id===r.dataset.f);if(!m)return;
  if(e.target.closest('[data-x]')){if(confirm('Delete this file?')){p.files=p.files.filter(x=>x!==m);delFile(m);persist('File deleted');if(cur){head();timeline();filesPane()}render()}}else openF(m)});
 function filesPane(){const p=cur,el=$('#p-fl');if(!p||isNew){el.innerHTML='<div class="empty">Save the project first, then add logo and files.</div>';return}
  const fl=p.files||[];el.innerHTML=`<div class="comp"><h4>Company logo</h4><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${av(p,40)}<label class="btn" style="cursor:pointer">Upload logo<input type="file" id="lgi" accept="image/*" hidden></label>${p.logo?'<button class="btn" id="lgx">Remove</button>':''}<small style="color:var(--mute)">Shown on this company everywhere in the dashboard.</small></div></div>
- <div class="comp"><h4>＋ Upload files</h4><div class="g"><div class="w2"><label>Files (images are saved as PDF automatically)</label><input type="file" id="fli" multiple></div><div><label>Category</label><select id="flk">${FK.map(k=>`<option>${k}</option>`).join('')}</select></div></div><div class="ar"><button class="btn p" id="flu">Save</button></div></div>
+ <div class="comp"><h4>＋ Upload files</h4><div class="g"><div class="w2"><label>Files (images are saved as PDF automatically)</label><input type="file" id="fli" multiple></div><div><label>File date (blank = file's own date)</label><input type="date" id="fld"></div><div><label>Category</label><select id="flk">${FK.map(k=>`<option>${k}</option>`).join('')}</select></div></div><div class="ar"><button class="btn p" id="flu">Save</button></div></div>
  `;
  $('#lgi').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.logo=await logoOf(f);persist('Logo saved');head();filesPane();render()}catch(x){toast('Could not read that image')}};
  const lx=$('#lgx');if(lx)lx.onclick=()=>{delete p.logo;persist('Logo removed');head();filesPane();render()};
- $('#flu').onclick=async()=>{const fs=[...$('#fli').files];if(!fs.length){toast('Choose files first');return}await saveFiles(p,fs,{kind:$('#flk').value});toast(fs.length+' file(s) saved');head();filesPane();render()}}
+ $('#flu').onclick=async()=>{const fs=[...$('#fli').files];if(!fs.length){toast('Choose files first');return}await saveFiles(p,fs,{kind:$('#flk').value,date:fdate});toast(fs.length+' file(s) saved');head();filesPane();render()}}
 function filesView(all){const sp=$('#fvp'),v=sp.value;sp.innerHTML=all.map(p=>`<option value="${p.sn}">${esc(p.name)}</option>`).join('')||'<option value="">No project matches the filters</option>';if(v&&[...sp.options].some(o=>o.value===v))sp.value=v;
  if(!$('#fvk').options.length){$('#fvk').innerHTML=FK.map(k=>`<option>${k}</option>`).join('');$('#fvc').innerHTML='<option value="">All categories</option>'+FKF.map(k=>`<option>${k}</option>`).join('');$('#fvt').innerHTML='<option value="">All formats</option><option value="photo">Photos</option><option value="pdf">PDF documents</option><option value="other">Other files</option>'}
  const fc=$('#fvc').value,ft=$('#fvt').value,mf=m=>(!fc||kd(m)===fc)&&(!ft||(ft==='photo'?m.img:ft==='pdf'?m.pdf&&!m.img:!m.pdf));
@@ -693,7 +695,7 @@ function filesView(all){const sp=$('#fvp'),v=sp.value;sp.innerHTML=all.map(p=>`<
  $('#fcount').textContent=`${n} file${n==1?'':'s'} shown · ${(tot/1048576).toFixed(1)} MB saved in total`;
  $('#flist').innerHTML=ps.map(({p,fl})=>`<div class="card" style="margin-bottom:12px"><h2 class="fh" data-id="${p.sn}">${av(p,22)}${esc(p.name)} <span class="chip s2">${fl.length}</span></h2>${fl.slice().reverse().map(m=>fRow(p,m)).join('')}</div>`).join('')||'<div class="empty">No files match these filters.</div>';
  $$('.fh').forEach(h=>h.onclick=()=>edit(+h.dataset.id,'fl'));stg();dirUI()}
-$('#fvu').onclick=async()=>{const p=S.projects.find(x=>x.sn==$('#fvp').value),fs=[...$('#fvf').files];if(!p||!fs.length){toast('Choose a project and files');return}await saveFiles(p,fs,{kind:$('#fvk').value});$('#fvf').value='';toast(fs.length+' file(s) saved');render()};
+$('#fvu').onclick=async()=>{const p=S.projects.find(x=>x.sn==$('#fvp').value),fs=[...$('#fvf').files];if(!p||!fs.length){toast('Choose a project and files');return}await saveFiles(p,fs,{kind:$('#fvk').value,date:fdate});$('#fvf').value='';toast(fs.length+' file(s) saved');render()};
 let SVGD={};
 function svgCard(){const ps=list().filter(p=>p.type==='SVG'),el=$('#svgc');el.parentElement.classList.toggle('hide',!ps.length);if(!ps.length)return;
  el.innerHTML='<h2>⚡ SVG / reactive compensation projects</h2><div class="sub">Customer data files received · click a project to open it</div><div class="svgg">'+ps.map(p=>{const d=SVGD[p.name],h=`<div class="svh">${av(p,24)}<b>${esc(p.name)}</b>${chip(p.stage)}</div>`;if(!d)return `<div class="svgp" data-id="${p.sn}">${h}<small>${esc(p.cap)}</small></div>`;const mx=Math.max(...d.e);
@@ -702,7 +704,7 @@ function svgCard(){const ps=list().filter(p=>p.type==='SVG'),el=$('#svgc');el.pa
 
 const LOGO=document.querySelector('.logo img').src,KI={'Projects':'📋','Active pipeline':'🚀','Active AC capacity':'☀️','Active BESS energy':'🔋','On hold':'⏸','SVG projects':'⚡','Won · Lost':'🏆'};
 function tlAll(p){const v=[];if(p.first)v.push({id:'v1',v:1,date:p.first,type:'Proposal / offer',text:(p.vnote&&p.vnote.v1)||'First proposal submitted.'});if(p.latest&&p.latest!==p.first)v.push({id:'v2',v:1,date:p.latest,type:'Proposal / offer',text:(p.vnote&&p.vnote.v2)||`Latest quotation submitted${p.ref?' · '+p.ref:''} (${p.nrev||1} version${p.nrev>1?'s':''}).`});
- const all=[...p.updates,...v];(p.files||[]).forEach(m=>{const ok=(m.uid&&all.some(u=>u.id===m.uid))||all.some(u=>u.date===m.date);if(!ok){all.push({id:'fd'+m.date,v:2,date:m.date,type:'Note',text:'Files added.'})}});return all.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.t||'').localeCompare(b.t||''))}
+ const all=[...p.updates,...v];(p.files||[]).forEach(m=>{const md=m.date||today(),ok=(m.uid&&all.some(u=>u.id===m.uid))||all.some(u=>u.date===md);if(!ok&&!all.some(u=>u.id==='fd'+md)){all.push({id:'fd'+md,v:2,date:md,type:'Note',text:'Files added.'})}});return all.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.t||'').localeCompare(b.t||''))}
 
 const FKF=[...FK,'Update attachment'];let fpc='';const kd=m=>FKF.includes(m.kind)?m.kind:'Update attachment';
 $('#fvc').onchange=$('#fvt').onchange=render;
@@ -876,7 +878,7 @@ const box=document.createElement('div');box.style.cssText='position:fixed;right:
 const active=new Set;let hideT;
 const saveFiles2=saveFiles;saveFiles=async function(p,fs,o={}){if(!GH||!GH.write)return saveFiles2(p,fs,o);
  const jobs=[];for(const f of fs){const src=f.name+'|'+f.size,key=p.sn+'|'+src;
-  if(active.has(key)||(p.files||[]).some(m=>m.src===src||(m.name===f.name&&m.size===f.size))){toast(f.name+' is already uploaded');continue}
+  if(active.has(key)||(p.files||[]).some(m=>m.src===src||(m.name===f.name&&m.size===f.size))){toast(f.name+' is already in this project (see its date entry in Updates)');continue}
   active.add(key);const row=document.createElement('div');row.textContent='⏳ Waiting: '+f.name;clearTimeout(hideT);box.append(row);box.style.display='block';jobs.push({f,src,key,row})}
  busyUp++;
  try{for(const j of jobs){j.row.textContent='⬆ Uploading: '+j.f.name;const had=new Set((p.files||[]).map(m=>m.id));
@@ -900,7 +902,7 @@ chips=function(el){const id=el.id;if(cur&&(id==='fli'||id==='srp'))STORE[id+'|'+
    b.textContent=ok?'✓ Saved':f._busy?'Saving…':f._err?'Failed, retry':'Save';b.disabled=ok||!!f._busy;if(ok)b.style.cssText='background:#16803c;border-color:#16803c;color:#fff;opacity:1';
    b.onclick=async()=>{const t=proj(id);if(!t){toast('Choose a project first');return}f._busy=true;f._err=false;chips(el);
     const kind=id==='srp'?'Site survey report':'Other',had=new Set((t.files||[]).map(m=>m.id));
-    try{await saveFiles(t,[f],{kind})}catch(e){}
+    try{await saveFiles(t,[f],{kind,date:fdate})}catch(e){}
     const m=(t.files||[]).find(x=>!had.has(x.id));if(m)(f._id||(f._id={}))[t.sn]=m.id;
     f._busy=false;f._err=!saved(t,f);redraw(id)};row.append(b)}
   const x=document.createElement('button');x.type='button';x.className='btn';x.textContent='✕';x.title='Remove from this list';x.disabled=!!f._busy;
