@@ -375,7 +375,7 @@ div:has(>#flk),#flk,#fvk,#fpc{display:none!important}</style><style>#dfoot #canc
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="dr"><div class="dh2"><div class="dtop"><button class="back" id="dback">← Back to list</button><button class="closeb" id="dx">✕ Close</button></div><div class="r1"><h3 id="dt">Project</h3></div><div class="chips" id="dch"></div><div class="meta" id="dmeta"></div><div class="qa" id="dqa"></div><div class="kp" id="dkp"></div>
  <div class="tabs"><button data-t="tl" class="on" id="tabTl">Updates</button><button data-t="fl" id="tabFl">Files</button><button data-t="dt">Details</button></div></div>
- <div class="db"><div class="pane on" id="p-tl"></div><div class="pane" id="p-fl"></div><div class="pane" id="p-dt"><div id="dsum"></div><div class="f" id="form"></div></div></div>
+ <div class="db"><div class="pane" id="p-cap"></div><div class="pane on" id="p-tl"></div><div class="pane" id="p-fl"></div><div class="pane" id="p-dt"><div id="dsum"></div><div class="f" id="form"></div></div></div>
  <div class="df" id="dfoot"><button class="btn d hide" id="del">Delete project</button><button class="btn" id="cancel">← Close</button><button class="btn p" id="save">Save details</button></div></aside>
 <input type="file" id="file" accept=".json" class="hide"><div class="toast" id="toast"></div><div id="tip"></div>
 <script>
@@ -627,9 +627,9 @@ function table(rows){const k=sort.k;
 let cur=null,isNew=false,tab='tl',dirty=false,pushed=false;
 const FLD=[['name','Project / customer','text','w'],['stage','Stage','sel:'+STAGES],['type','Type','sel:'+TYPES],['pri','Priority','sel:'+PRIS],['year','Pipeline year','sel:2025,2026,2027'],['dist','District','text'],['loc','Location','text'],['_s','Contact person'],['cname','Contact person','text'],['cdes','Designation','text'],['phone','Phone / mobile','text'],['wa','WhatsApp number','text'],['email','Email','text'],['cname2','Second contact (name & phone)','text','w'],['_s','Location & map'],['addr','Full address','text','w'],['gmap','Google Maps link','text','w'],['lat','Latitude','num'],['lng','Longitude','num'],
 ['_s','Capacity'],['ac','AC (kW)','num'],['dc','DC (kWp)','num'],['bkw','BESS (kW)','num'],['bkwh','BESS (kWh)','num'],['tr','Transformer (kVA)','num','g-svg'],['apfc','Existing APFC (kVAr)','num','g-svg'],['svgk','Proposed SVG size (kVAr)','num','g-svg'],['pv','Existing solar PV (kW AC)','num','g-svg'],['cap','Scope / capacity note','text','w'],
-['_s','Quotation'],['ref','Latest quotation ref.','text'],['nrev','Quote versions','num'],['first','First submission','date'],['latest','Latest submission','date'],
+['_s','Quotation'],
 ['_s','Follow-up'],['next','Next step','text','w'],['contact','Customer contact (notes)','area','w'],['flag','Data check note','text','w'],['_s','Site details'],['roof','Roof type','sel:Not surveyed,RCC,PEB / metal sheet,Ground mount,Carport,Mixed'],['area','Available roof / land area (m²)','num'],['util','Utility','sel:Not known,DESCO,DPDC,NESCO,WZPDCL,BREB-PBS,Other'],['volt','Supply voltage','text'],['sload','Sanctioned load (kW)','num'],['bill','Monthly electricity bill (BDT)','num'],['gen','Generator / existing system','text','w'],['_s','Site survey'],['sstat','Survey status','sel:Not planned,Planned,Done,Report submitted'],['sdate','Survey date','date'],['sby','Surveyed by','text'],['snote','Survey findings / remarks','area','w'],['_s','Commercial'],['val','Estimated project value (BDT)','num'],['eorder','Expected order date','date'],['dm','Decision maker','text'],['comp','Competitors','text'],['pay','Payment terms / financing','text','w']];
-function setTab(t){tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['tl','dt','fl'].forEach(x=>$('#p-'+x).classList.toggle('on',x==='fl'?(t==='tl'||t==='fl'):t===x));$('#save').classList.toggle('hide',t!=='dt');$('#del').classList.toggle('hide',isNew||t!=='dt')}
+function setTab(t){tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['tl','dt','fl'].forEach(x=>$('#p-'+x).classList.toggle('on',x==='fl'?(t==='tl'||t==='fl'):t===x));$('#p-cap').classList.toggle('on',t==='tl'||isNew);$('#save').classList.toggle('hide',t!=='dt');$('#del').classList.toggle('hide',isNew||t!=='dt')}
 $$('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 function head(){const p=cur;setTimeout(()=>{if(cur){dqa();dsum()}});$('#dt').innerHTML=isNew?'New project':av(p,26)+esc(p.name);$('#tabFl').textContent='Files'+(!isNew&&(p.files||[]).length?` (${p.files.length})`:'');
  $('#dch').innerHTML=isNew?'':`${chip(p.stage)}<span class="chip" style="--bb:rgba(255,255,255,.14);--cc:#fff">${esc(p.type)}</span><span class="chip" style="--bb:rgba(255,255,255,.14);--cc:#fff"><i class="dot p-${esc(p.pri)}"></i>${esc(p.pri)} priority</span>`;
@@ -660,14 +660,14 @@ function edit(id,t){isNew=id==null;cur=isNew?{sn:Math.max(0,...S.projects.map(p=
   if(t.startsWith('sel:'))c=`<select data-k="${k}">${t.slice(4).split(',').map(o=>`<option ${String(v)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   else if(t==='area')c=`<textarea data-k="${k}">${esc(v)}</textarea>`;else c=`<input data-k="${k}" type="${t==='num'?'number':t==='date'?'date':'text'}" ${t==='num'?'step="any"':''} value="${esc(v)}">`;
   return `<div class="${w||''}"><label>${l}</label>${c}</div>`}).join('');
- fsync();$('#form [data-k=type]').onchange=fsync;$('#del').classList.toggle('hide',isNew);setTab(isNew?'dt':(t||'tl'));$('#ov').classList.add('on');$('#dr').classList.add('on');$('#p-tl').parentElement.scrollTop=0;dirty=false;$('#form').oninput=()=>{dirty=true};if(!pushed){try{history.pushState({p:1},'')}catch(e){}pushed=true}}
+ fsync();$('#dr [data-k=type]').onchange=fsync;$('#del').classList.toggle('hide',isNew);setTab(isNew?'dt':(t||'tl'));$('#ov').classList.add('on');$('#dr').classList.add('on');$('#p-tl').parentElement.scrollTop=0;dirty=false;$('#form').oninput=()=>{dirty=true};if(!pushed){try{history.pushState({p:1},'')}catch(e){}pushed=true}}
 function close(fromPop){if(!$('#dr').classList.contains('on'))return;
  const typed=$('#ux')&&$('#ux').value.trim();
  if((dirty||typed)&&!confirm('You have unsaved text on this project. Close without saving?')){if(fromPop===true){try{history.pushState({p:1},'')}catch(e){}pushed=true}return}
  $('#ov').classList.remove('on');$('#dr').classList.remove('on');cur=null;dirty=false;
  if(pushed){pushed=false;if(fromPop!==true){try{history.back()}catch(e){}}}
  if(later){const s=later;later=null;applyData(s)}}
-$('#save').onclick=()=>{const old=isNew?null:{...cur};const o={};$$('#form [data-k]').forEach(e=>{const k=e.dataset.k;let v=e.value;if(e.type==='number')v=v===''?null:+v;else if(e.type==='date')v=v||null;else if(k==='year')v=+v;o[k]=v});
+$('#save').onclick=()=>{const old=isNew?null:{...cur};const o={};$$('#dr [data-k]').forEach(e=>{const k=e.dataset.k;let v=e.value;if(e.type==='number')v=v===''?null:+v;else if(e.type==='date')v=v||null;else if(k==='year')v=+v;o[k]=v});
  if(!String(o.name).trim()){toast('Project name is required');return}
  o.name=o.name.trim();const newStage=o.stage;
  if(isNew){Object.assign(cur,o);cur.updates=[{id:nid(),date:today(),type:'Note',text:'Project added to the pipeline.',t:new Date().toISOString()}];cur.note='Project added to the pipeline.';S.projects.push(cur)}
@@ -722,13 +722,12 @@ const attOf=(p,u)=>{const us=tlAll(p),f0=us.find(x=>x.date&&x.date===u.date),fir
 document.addEventListener('click',e=>{const r=e.target.closest('[data-f]');if(!r)return;const p=S.projects.find(x=>x.sn==r.dataset.p),m=p&&(p.files||[]).find(x=>x.id===r.dataset.f);if(!m)return;
  if(e.target.closest('[data-x]')){if(confirm('Delete this file?')){p.files=p.files.filter(x=>x!==m);delFile(m);persist('File deleted');if(cur){head();timeline();filesPane()}render()}}else openF(m)});
 function filesPane(){const p=cur,el=$('#p-fl');if(!p||isNew){el.innerHTML='<div class="empty">Save the project first, then add logo and files.</div>';return}
- const fl=p.files||[],keepFue=(document.getElementById('fue')||{}).value;el.innerHTML=`<div class="comp"><h4>Company logo</h4><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">${av(p,40)}<label class="btn" style="cursor:pointer">Upload logo<input type="file" id="lgi" accept="image/*" hidden></label>${p.logo?'<button class="btn" id="lgx">Remove</button>':''}<small style="color:var(--mute)">Shown on this company everywhere in the dashboard.</small></div></div>
- <div class="comp"><h4>＋ Upload files</h4><div class="g"><div class="w2"><label>Files (images are saved as PDF automatically)</label><input type="file" id="fli" multiple></div><div class="w2"><label>Add files to</label><select id="fue">${fueOpts(p,keepFue)}</select></div><div><label>Category</label><select id="flk">${FK.map(k=>`<option>${k}</option>`).join('')}</select></div></div><div class="ar"><button class="btn p" id="flu">Save</button></div></div>
+ const fl=p.files||[],keepFue=(document.getElementById('fue')||{}).value;el.innerHTML=` <div class="comp"><h4>＋ Upload files</h4><div class="g"><div class="w2"><label>Files (images are saved as PDF automatically)</label><input type="file" id="fli" multiple></div><div class="w2"><label>Add files to</label><select id="fue">${fueOpts(p,keepFue)}</select></div><div><label>Category</label><select id="flk">${FK.map(k=>`<option>${k}</option>`).join('')}</select></div></div><div class="ar"><button class="btn p" id="flu">Save</button></div></div>
  `;
  const gen=fl.filter(m=>!(m.uid&&tlAll(p).some(x=>x.id===m.uid)));
  el.insertAdjacentHTML('beforeend',`<div class="tlh" style="margin-top:22px"><b>General files (${gen.length})</b><span>not attached to a particular update</span></div>`+(gen.map((m,i)=>fRow(p,m).replace('<b>','<b>'+(i+1)+'. ')).join('')||'<div class="empty">No general files yet.</div>'));
- $('#lgi').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.logo=await logoOf(f);persist('Logo saved');head();filesPane();render()}catch(x){toast('Could not read that image')}};
- const lx=$('#lgx');if(lx)lx.onclick=()=>{delete p.logo;persist('Logo removed');head();filesPane();render()};
+ 
+ 
  $('#flu').onclick=async()=>{const fs=[...$('#fli').files];if(!fs.length){toast('Choose files first');return}await saveFiles(p,fs,{kind:$('#flk').value,date:fdate,uid:fuid()});toast(fs.length+' file(s) saved');head();filesPane();render()}}
 function filesView(all){const sp=$('#fvp'),v=sp.value;sp.innerHTML=all.map(p=>`<option value="${p.sn}">${esc(p.name)}</option>`).join('')||'<option value="">No project matches the filters</option>';if(v&&[...sp.options].some(o=>o.value===v))sp.value=v;
  if(!$('#fvk').options.length){$('#fvk').innerHTML=FK.map(k=>`<option>${k}</option>`).join('');$('#fvc').innerHTML='<option value="">All categories</option>'+FKF.map(k=>`<option>${k}</option>`).join('');$('#fvt').innerHTML='<option value="">All formats</option><option value="photo">Photos</option><option value="pdf">PDF documents</option><option value="other">Other files</option>'}
@@ -751,7 +750,7 @@ function tlAll(p){const v=[];if(p.first)v.push({id:'v1',v:1,date:p.first,type:'P
 
 const FKF=[...FK,'Update attachment'];let fpc='';const kd=m=>FKF.includes(m.kind)?m.kind:'Update attachment';
 $('#fvc').onchange=$('#fvt').onchange=render;
-function fsync(){const t=$('#form [data-k=type]').value==='SVG';['ac','dc','bkw','bkwh'].forEach(k=>$('#form [data-k='+k+']').parentElement.classList.toggle('hide',t));['tr','apfc','svgk','pv'].forEach(k=>$('#form [data-k='+k+']').parentElement.classList.toggle('hide',!t))}
+function fsync(){const t=$('#dr [data-k=type]').value==='SVG';['ac','dc','bkw','bkwh'].forEach(k=>$('#dr [data-k='+k+']').parentElement.classList.toggle('hide',t));['tr','apfc','svgk','pv'].forEach(k=>$('#dr [data-k='+k+']').parentElement.classList.toggle('hide',!t))}
 async function stg(){const el=$('#stg');const t=S.projects.reduce((a,p)=>a+(p.files||[]).reduce((x,m)=>x+(m.size||0),0),0);el.textContent=`Files are stored in the private GitHub data repository · ${(t/1048576).toFixed(1)} MB in total`}
 let SVGF={};
 function fixSvgf(){S.projects.forEach(p=>{const d=SVGF[p.name];if(d&&p.tr==null&&p.apfc==null&&p.pv==null)Object.assign(p,d)})}
@@ -815,7 +814,7 @@ reconnect();
 for(let i=FLD.length-1;i>=0;i--){const [k,l]=FLD[i];if(drop.includes(k)||(k==='_s'&&(l==='Location & map'||l==='Quotation')))FLD.splice(i,1)}
 const lab={addr:'Address',gmap:'Google Maps link or lat, long',contact:'Other contacts / notes',phone:'Phone / WhatsApp'};
 FLD.forEach(f=>{if(lab[f[0]])f[1]=lab[f[0]];if(f[0]==='_s'&&f[1]==='Contact person')f[1]='Contact & address';if(f[0]==='_s'&&f[1]==='Capacity')f[1]='Capacity & quotation'})}
-const inp=k=>$('#form [data-k="'+k+'"]');
+const inp=k=>$('#dr [data-k="'+k+'"]');
 const lib=(u,g)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
 const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
 async function textOf(f){const n=f.name.toLowerCase(),b=await f.arrayBuffer();
@@ -855,7 +854,7 @@ const edit0=edit;edit=function(id,t){edit0(id,t);pending=null;const p=cur,c=coor
  set('addr',p.addr||p.loc||'');set('gmap',p.gmap||(c?c.join(', '):''));set('contact',[p.cname2,p.contact].filter(Boolean).join('\n'));
  $('#form').insertAdjacentHTML('afterbegin','<div class="w"><label class="btn p" style="cursor:pointer;display:inline-block">⬆ Auto-fill from file (PDF, Word, Excel)<input type="file" id="qf" accept=".pdf,.docx,.xlsx,.xls" hidden></label></div>');
  $('#qf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const q=await readQuote(f);if(!q){return}
-  const now={...cur};$$('#form [data-k]').forEach(x=>now[x.dataset.k]=x.value);const done=merge(now,q);done.forEach(k=>{if(inp(k))inp(k).value=now[k]});
+  const now={...cur};$$('#dr [data-k]').forEach(x=>now[x.dataset.k]=x.value);const done=merge(now,q);done.forEach(k=>{if(inp(k))inp(k).value=now[k]});
   pending=f;dirty=true;toast(done.length+' details filled. Check them, then press Save details.')}};
 const save0=$('#save').onclick;$('#save').onclick=async e=>{const p=cur,a=inp('addr').value.trim(),g=inp('gmap'),ph=inp('phone').value.trim(),f=pending;
  if(!inp('name').value.trim())return save0(e);
@@ -885,7 +884,7 @@ const edit1=edit;edit=function(id,t){edit1(id,t);const q=$('#qf');let before={};
   for(const f of q._list){const x=await readQuote(f);if(x)quotes.push(x)}
   if(run!==q._run)return;
   for(const k in before)if(inp(k))inp(k).value=before[k];before={};
-  const now={...cur};$$('#form [data-k]').forEach(x=>now[x.dataset.k]=x.value);
+  const now={...cur};$$('#dr [data-k]').forEach(x=>now[x.dataset.k]=x.value);
   quotes.sort((a,b)=>(a.latest||'').localeCompare(b.latest||''));
   quotes.forEach(x=>merge(now,x).forEach(k=>{const i=inp(k);if(i){if(!(k in before))before[k]=i.value;i.value=now[k]}}));
   pending=q._list.length?[...q._list]:null;dirty=true;toast(Object.keys(before).length+' details filled from '+q._list.length+' file(s). Press Save details.')}};
@@ -1077,10 +1076,10 @@ const fr=fbarRender;fbarRender=function(all){fr(all);if(synced())$$('#qv .qvb').
 
 /* fields follow the selected type */
 {const at=FLD.findIndex(x=>x[0]==='cap');FLD.splice(at,0,['skw','SVG (kW)','num','g-svg'],['skwh','SVG (kWhr)','num','g-svg']);
-fsync=function(){const t=$('#form [data-k=type]').value,show={Solar:['ac','dc'],BESS:['bkw','bkwh'],SESS:['bkw','bkwh'],SVG:['svgk','skw','skwh']}[t]||[];
- ['ac','dc','bkw','bkwh','svgk','skw','skwh','tr','apfc','pv'].forEach(k=>{const e=$('#form [data-k='+k+']');if(!e)return;const extra=t==='SVG'&&['tr','apfc','pv'].includes(k)&&e.value!=='';e.parentElement.classList.toggle('hide',!show.includes(k)&&!extra)});
- [['bkw','PCS','kW'],['bkwh','ESS','kWhr']].forEach(([k,n,u])=>{const l=$('#form [data-k='+k+']').parentElement.querySelector('label');if(l)l.textContent=n+' ('+u+')'});
- ['roof','area'].forEach(k=>{const e=$('#form [data-k='+k+']');if(e)e.parentElement.classList.toggle('hide',t!=='Solar')})};}
+fsync=function(){const t=$('#dr [data-k=type]').value,show={Solar:['ac','dc'],BESS:['bkw','bkwh'],SESS:['bkw','bkwh'],SVG:['svgk','skw','skwh']}[t]||[];
+ ['ac','dc','bkw','bkwh','svgk','skw','skwh','tr','apfc','pv'].forEach(k=>{const e=$('#dr [data-k='+k+']');if(!e)return;const extra=t==='SVG'&&['tr','apfc','pv'].includes(k)&&e.value!=='';e.parentElement.classList.toggle('hide',!show.includes(k)&&!extra)});
+ [['bkw','PCS','kW'],['bkwh','ESS','kWhr']].forEach(([k,n,u])=>{const l=$('#dr [data-k='+k+']').parentElement.querySelector('label');if(l)l.textContent=n+' ('+u+')'});
+ ['roof','area'].forEach(k=>{const e=$('#dr [data-k='+k+']');if(e)e.parentElement.classList.toggle('hide',t!=='Solar')})};}
 /* read more technical and contact details from any uploaded file (only empty fields are filled) */
 {const pq=parseQuote;parseQuote=function(t){const o=pq(t),N='([\\d,]+(?:\\.\\d+)?)\\s*';
  const n=(k,...res)=>{if(o[k]!=null)return;for(const [re,mul] of res){const m=t.match(new RegExp(re,'i'));if(m){o[k]=+(+m[1].replace(/,/g,'')*(mul||1)).toFixed(2);return}}};
@@ -1129,4 +1128,16 @@ b.onclick=async()=>{if(!GH||!GH.write){toast('You have view access only');return
  const c=v=>`"${String(v??'').replace(/"/g,'""')}"`;
  dl(`OESL_fill_report_${today()}.csv`,'text/csv;charset=utf-8','\ufeff'+[['SL','Project','File / filled fields','Result'],...done,...bad].map(r=>r.map(c).join(',')).join('\r\n'));
  b.disabled=false;b.textContent=LABEL;toast(done.length+' projects filled. See the downloaded report.')}}
+
+/* capacity fields + small logo control live in the Updates tab */
+function capTop(){const p=cur,el=document.getElementById('capLogo');if(!p||!el)return;
+ el.innerHTML=`${av(p,26)}<label class="btn" style="cursor:pointer;padding:3px 10px;font-size:12px">${p.logo?'Change logo':'Add logo'}<input type="file" id="lgi" accept="image/*" hidden></label>${p.logo?'<button class="btn" id="lgx" style="padding:3px 9px;font-size:12px" title="Remove logo">✕</button>':''}`;
+ $('#lgi').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.logo=await logoOf(f);persist('Logo saved');head();capTop();render()}catch(x){toast('Could not read that image')}};
+ const lx=$('#lgx');if(lx)lx.onclick=()=>{delete p.logo;persist('Logo removed');head();capTop();render()}}
+{const e9=edit;edit=function(id,t){e9(id,t);
+ const secs=[...document.querySelectorAll('#form > .sec')],h=secs.find(x=>/^Capacity/.test(x.textContent.trim()));
+ const box=document.getElementById('p-cap');box.innerHTML='<div id="capLogo" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:6px"></div><div class="comp"><h4>Capacity</h4><div class="f" id="capgrid"></div></div>';
+ if(h){const g=box.querySelector('#capgrid');let n=h.nextElementSibling;while(n&&!n.classList.contains('sec')){const nx=n.nextElementSibling;g.append(n);n=nx}h.remove()}
+ box.querySelector('#capgrid').oninput=()=>{dirty=true};capTop()}}
+const head9=head;head=function(){head9();setTimeout(capTop)};
 </script></body></html>
