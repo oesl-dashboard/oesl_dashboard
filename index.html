@@ -925,10 +925,40 @@ async function excel(){try{await lib(CDN+'exceljs/4.4.0/exceljs.min.js','ExcelJS
   const h=ws.getRow(3);h.values=cols.map(c=>c[0]);h.height=30;h.eachCell(c=>{c.fill=fill('7D1519');c.font={bold:true,color:{argb:'FFFFFFFF'}};c.alignment={vertical:'middle',horizontal:'center',wrapText:true};c.border={bottom:{style:'medium',color:{argb:'FFF0B64A'}}}});
   data.forEach((d,n)=>{const r=ws.addRow(d);for(let i=0;i<cols.length;i++){const c=r.getCell(i+1),t=cols[i][3];c.alignment={vertical:'top',wrapText:true};c.border={bottom:line,right:line};if(n%2)c.fill=fill('FBF3F3');if(t==='d')c.numFmt='dd-mmm-yy';if(t==='n')c.numFmt='#,##0.##'}});
   ws.autoFilter={from:{row:3,column:1},to:{row:3+Math.max(data.length,1),column:cols.length}};return ws};
+ glance(wb);
  sheet('Projects',COLS,rows.map(p=>COLS.map(c=>val(p,c[1],c[3]))));
  const add=(a,k)=>a.reduce((x,p)=>x+(+p[k]||0),0);
  sheet('Summary',[['Stage',0,30],['Projects',0,12,'n'],['AC (kW)',0,16,'n'],['DC (kWp)',0,16,'n'],['BESS (kWh)',0,16,'n']],STAGES.map(s=>{const a=rows.filter(p=>p.stage===s);return[s,a.length,add(a,'ac'),add(a,'dc'),add(a,'bkwh')]}));
  const u=URL.createObjectURL(new Blob([await wb.xlsx.writeBuffer()])),a=document.createElement('a');a.href=u;a.download='OESL_Projects_'+today()+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Excel file downloaded')}
  catch(e){toast('Could not create the Excel file. Check your internet connection.')}}
 const b=$('#csvf');b.textContent='⤓ Download Excel (filtered list)';b.onclick=excel}
+
+/* for management: "At a glance" Excel sheet and 2-page Word summary */
+function bossData(){const r=list(),add=(a,k)=>a.reduce((x,p)=>x+(+p[k]||0),0),grp=(keys,k)=>keys.map(s=>{const a=r.filter(p=>p[k]===s);return{n:s,c:a.length,ac:add(a,'ac')/1000,bess:add(a,'bkwh')/1000}});
+ const open=r.filter(p=>![STAGES[4],STAGES[6]].includes(p.stage));
+ return{r,stage:grp(STAGES,'stage'),type:grp(TYPES,'type'),kpi:[['Total projects',r.length],['Open projects (incl. on hold)',open.length],['Open solar capacity (MW AC)',+(add(open,'ac')/1000).toFixed(2)],['Open BESS energy (MWh)',+(add(open,'bkwh')/1000).toFixed(2)],['Won',r.filter(p=>p.stage===STAGES[4]).length],['Bid lost',r.filter(p=>p.stage===STAGES[6]).length]],
+  top:[...open].sort((a,b)=>(+b.ac||0)-(+a.ac||0)||(+b.bkwh||0)-(+a.bkwh||0)).slice(0,10),neg:r.filter(p=>p.stage===STAGES[3]).slice(0,8)}}
+function glance(wb){const d=bossData(),ws=wb.addWorksheet('At a glance',{pageSetup:{fitToPage:true,fitToWidth:1,fitToHeight:0}});
+ [36,14,16,16,34].forEach((w,i)=>ws.getColumn(i+1).width=w);
+ const red={argb:'FF7D1519'},title=t=>{ws.addRow([]);const x=ws.addRow([t]);x.font={bold:true,size:13,color:red}},
+ row=(v,head)=>{const x=ws.addRow(v);for(let i=1;i<=v.length;i++){const c=x.getCell(i);c.border={bottom:{style:'thin',color:{argb:'FFE5D5D6'}}};c.alignment={vertical:'middle',wrapText:true};if(head){c.fill={type:'pattern',pattern:'solid',fgColor:red};c.font={bold:true,color:{argb:'FFFFFFFF'}}}}return x};
+ ws.addRow(['OESL-BD · Project pipeline at a glance']).font={bold:true,size:18,color:red};ws.addRow(['As of '+fd(today())]);
+ title('Key numbers');d.kpi.forEach(k=>row(k).getCell(2).font={bold:true,size:15,color:red});
+ const table=(t,data)=>{title(t);row([t.replace('By ','').replace(/^./,c=>c.toUpperCase()),'Projects','AC (MW)','BESS (MWh)','Share of projects'],1);const max=Math.max(1,...data.map(x=>x.c));data.forEach(x=>row([x.n,x.c,+x.ac.toFixed(2),+x.bess.toFixed(2),'█'.repeat(Math.round(x.c/max*25))]).getCell(5).font={color:red})};
+ table('By stage',d.stage);table('By type',d.type);
+ title('10 largest open projects');row(['Project','AC (kW)','BESS (kWh)','Last update','Stage'],1);d.top.forEach(p=>row([p.name,+p.ac||'–',+p.bkwh||'–',fd(lastDate(p)),p.stage]))}
+async function wordSummary(){try{await lib('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js','docx');const D=docx,d=bossData(),W=9638;
+ const cut=(s,n)=>{s=String(s??'–')||'–';return s.length>n?s.slice(0,n-1)+'…':s};
+ const H=t=>new D.Paragraph({spacing:{before:200,after:100},keepNext:true,children:[new D.TextRun({text:t,bold:true,size:26,color:'7D1519'})]});
+ const table=(widths,rows)=>new D.Table({width:{size:W,type:'dxa'},columnWidths:widths,rows:rows.map((r,i)=>new D.TableRow({cantSplit:true,tableHeader:!i,children:r.map((v,j)=>new D.TableCell({width:{size:widths[j],type:'dxa'},margins:{top:40,bottom:40,left:90,right:90},shading:{type:'clear',fill:!i?'7D1519':i%2?'FFFFFF':'FBF3F3'},children:[new D.Paragraph({children:[new D.TextRun({text:String(v),size:18,bold:!i,color:i?'222222':'FFFFFF'})]})]}))}))});
+ const grp=(label,a)=>table([3838,1800,2000,2000],[[label,'Projects','AC (MW)','BESS (MWh)'],...a.map(x=>[x.n,x.c,x.ac.toFixed(2),x.bess.toFixed(2)])]);
+ const doc=new D.Document({styles:{default:{document:{run:{font:'Calibri',size:22}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,bottom:1134,left:1134,right:1134}}},children:[
+  new D.Paragraph({children:[new D.TextRun({text:'OESL-BD · Project Pipeline Summary',bold:true,size:36,color:'7D1519'})]}),new D.Paragraph('As of '+fd(today())),
+  H('Key numbers'),table([6638,3000],[['Measure','Value'],...d.kpi]),H('By stage'),grp('Stage',d.stage),H('By type'),grp('Type',d.type),
+  new D.Paragraph({children:[new D.PageBreak()]}),
+  H('10 largest open projects'),table([3738,1100,1300,2400,1100],[['Project','AC (kW)','BESS (kWh)','Stage','Updated'],...d.top.map(p=>[cut(p.name,34),fmt(p.ac),fmt(p.bkwh),cut(p.stage,24),fd(lastDate(p))])]),
+  H('In negotiation / revision'),d.neg.length?table([3738,5900],[['Project','Next step'],...d.neg.map(p=>[cut(p.name,34),cut(p.next,95)])]):new D.Paragraph('No projects at this stage.')]}]});
+ const u=URL.createObjectURL(await D.Packer.toBlob(doc)),a=document.createElement('a');a.href=u;a.download='OESL_Summary_'+today()+'.docx';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Word summary downloaded')}
+ catch(e){console.error(e);toast('Could not create the Word file. Check your internet connection.')}}
+{const b=document.createElement('button');b.className='fbtn';b.textContent='⤓ Word summary (2 pages)';b.onclick=wordSummary;$('#csvf').after(b)}
 </script></body></html>
