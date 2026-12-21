@@ -374,7 +374,7 @@ div:has(>#flk),#flk,#fvk,#fpc{display:none!important}</style><style>#dfoot #canc
 </main>
 <div class="ov" id="ov"></div>
 <aside class="drawer" id="dr"><div class="dh2"><div class="dtop"><button class="back" id="dback">← Back to list</button><button class="closeb" id="dx">✕ Close</button></div><div class="r1"><h3 id="dt">Project</h3></div><div class="chips" id="dch"></div><div class="meta" id="dmeta"></div><div class="qa" id="dqa"></div><div class="kp" id="dkp"></div>
- <div class="tabs"><button data-t="tl" class="on" id="tabTl">Updates</button><button data-t="fl" id="tabFl">Files</button><button data-t="dt">Details</button></div></div>
+ <div class="tabs"><button data-t="dt" class="on">Details</button><button data-t="tl" id="tabTl">Updates</button><button data-t="fl" id="tabFl">Files</button></div></div>
  <div class="db"><div class="pane" id="p-cap"></div><div class="pane on" id="p-tl"></div><div class="pane" id="p-fl"></div><div class="pane" id="p-dt"><div id="dsum"></div><div class="f" id="form"></div></div></div>
  <div class="df" id="dfoot"><button class="btn d hide" id="del">Delete project</button><button class="btn" id="cancel">← Close</button><button class="btn p" id="save">Save details</button></div></aside>
 <input type="file" id="file" accept=".json" class="hide"><div class="toast" id="toast"></div><div id="tip"></div>
@@ -629,7 +629,7 @@ const FLD=[['name','Project / customer','text','w'],['stage','Stage','sel:'+STAG
 ['_s','Capacity'],['ac','AC (kW)','num'],['dc','DC (kWp)','num'],['bkw','BESS (kW)','num'],['bkwh','BESS (kWh)','num'],['tr','Transformer (kVA)','num','g-svg'],['apfc','Existing APFC (kVAr)','num','g-svg'],['svgk','Proposed SVG size (kVAr)','num','g-svg'],['pv','Existing solar PV (kW AC)','num','g-svg'],['cap','Scope / capacity note','text','w'],
 ['_s','Quotation'],
 ['_s','Follow-up'],['next','Next step','text','w'],['contact','Customer contact (notes)','area','w'],['flag','Data check note','text','w'],['_s','Site details'],['roof','Roof type','sel:Not surveyed,RCC,PEB / metal sheet,Ground mount,Carport,Mixed'],['area','Available roof / land area (m²)','num'],['util','Utility','sel:Not known,DESCO,DPDC,NESCO,WZPDCL,BREB-PBS,Other'],['volt','Supply voltage','text'],['sload','Sanctioned load (kW)','num'],['bill','Monthly electricity bill (BDT)','num'],['gen','Generator / existing system','text','w'],['_s','Site survey'],['sstat','Survey status','sel:Not planned,Planned,Done,Report submitted'],['sdate','Survey date','date'],['sby','Surveyed by','text'],['snote','Survey findings / remarks','area','w'],['_s','Commercial'],['val','Estimated project value (BDT)','num'],['eorder','Expected order date','date'],['dm','Decision maker','text'],['comp','Competitors','text'],['pay','Payment terms / financing','text','w']];
-function setTab(t){tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['tl','dt','fl'].forEach(x=>$('#p-'+x).classList.toggle('on',x==='fl'?(t==='tl'||t==='fl'):t===x));$('#p-cap').classList.toggle('on',t==='tl'||isNew);$('#save').classList.toggle('hide',t!=='dt');$('#del').classList.toggle('hide',isNew||t!=='dt')}
+function setTab(t){tab=t;$$('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));['tl','dt','fl'].forEach(x=>$('#p-'+x).classList.toggle('on',x==='fl'?(t==='tl'||t==='fl'):t===x));$('#p-cap').classList.toggle('on',t==='tl'||isNew);$('#save').classList.toggle('hide',t==='fl');$('#del').classList.toggle('hide',isNew||t!=='dt')}
 $$('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 function head(){const p=cur;setTimeout(()=>{if(cur){dqa();dsum()}});$('#dt').innerHTML=isNew?'New project':av(p,26)+esc(p.name);$('#tabFl').textContent='Files'+(!isNew&&(p.files||[]).length?` (${p.files.length})`:'');
  $('#dch').innerHTML=isNew?'':`${chip(p.stage)}<span class="chip" style="--bb:rgba(255,255,255,.14);--cc:#fff">${esc(p.type)}</span><span class="chip" style="--bb:rgba(255,255,255,.14);--cc:#fff"><i class="dot p-${esc(p.pri)}"></i>${esc(p.pri)} priority</span>`;
@@ -640,7 +640,7 @@ function timeline(){const p=cur;if(isNew){$('#p-tl').innerHTML='<div class="empt
  $('#p-tl').innerHTML=`<details class="comp"><summary><b>＋ Log a new update</b> <small style="color:var(--mute)">(click to open)</small></summary><div class="g"><div><label>Date</label><input type="date" id="ud" value="${today()}"></div><div><label>Type</label><select id="ut">${UT.slice(0,7).map(u=>`<option>${u[0]}</option>`).join('')}</select></div><div><label>Move stage to</label><select id="us"><option value="">Keep current stage</option>${STAGES.filter(s=>s!==p.stage).map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>
   <div class="w"><label>What happened?</label><textarea id="ux" placeholder="e.g. Met the MD, he asked for a revised offer with 1-hour backup…"></textarea></div><div class="w"><label>Next step (optional)</label><input id="un" placeholder="e.g. Send revised offer by Thursday"></div><div class="w"><label>Attach meeting photos / notes (optional, images are saved as PDF)</label><input type="file" id="ufl" multiple></div></div>
   <div class="ar"><small>Earlier updates are never overwritten — each entry is added to the history.</small><button class="btn p" id="ua">Add update</button></div></details>
-  <div class="tj"><div>Started<b>${fd((us.find(u=>u.date)||{}).date)}</b></div><div>Latest<b>${fd(([...us].reverse().find(u=>u.date)||{}).date)}</b></div><div>Entries<b>${us.length}</b></div></div><div class="tlh"><b>Update history</b><span>${us.length} entr${us.length>1?'ies':'y'} · oldest → newest</span></div>`+
+  <div class="tj"><div>Started<b>${fd((us.find(u=>u.date)||{}).date)}</b></div><div>Latest<b>${fd(([...us].reverse().find(u=>u.date)||{}).date)}</b></div><div>Entries<b>${us.length}</b></div></div><div class="tlh"><b>Update history</b><span>${us.length} entr${us.length>1?'ies':'y'} · oldest → newest</span></div><div id="capslot"></div>`+
   us.map((u,k)=>{const i=utI[u.type]??6,ic=UT[i];return `<div class="tl ty${ic[2]} ${k===us.length-1?'first':''}" data-u="${u.id}"><div class="pt">${ic[1]}</div><div class="bx"><div class="hd"><b>${u.date?fd(u.date):'Current record'}</b>${k===0?'<span class="ty">▶ Start</span>':k===us.length-1?'<span class="ty">● Latest</span>':''}<span class="ty">${esc(u.type)}</span>${u.to?`<span class="sg">${chip(u.from)} → ${chip(u.to)}</span>`:''}<span class="ac">${u.v===2?'':'<button data-a="e">✎ Edit</button>'}${u.v?'':'<button data-a="d">Delete</button>'}</span></div><div class="tx">${esc(u.text)}</div>${u.next?`<div class="nx">➜ Next: ${esc(u.next)}</div>`:''}${attOf(p,u)}</div></div>`}).join('');
  $('#ua').onclick=async()=>{const tx=$('#ux').value.trim(),to=$('#us').value;if(!tx&&!to&&!$('#un').value.trim()&&!$('#ufl').files.length){toast('Write what happened first');return}
   const fs=[...$('#ufl').files];const u=addUpd(p,{date:$('#ud').value,type:tx||fs.length?$('#ut').value:'Stage change',text:tx||(to?`Stage changed to ${to}.`:fs.length?'Files attached.':''),next:$('#un').value,to});if(fs.length)await saveFiles(p,fs,{kind:f=>/Meeting|Site/.test(u.type)?(f.type.startsWith('image/')?'Meeting photo':'Meeting notes'):'Update attachment',uid:u.id});persist('Update added');head();timeline();filesPane();render()};
@@ -660,7 +660,7 @@ function edit(id,t){isNew=id==null;cur=isNew?{sn:Math.max(0,...S.projects.map(p=
   if(t.startsWith('sel:'))c=`<select data-k="${k}">${t.slice(4).split(',').map(o=>`<option ${String(v)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
   else if(t==='area')c=`<textarea data-k="${k}">${esc(v)}</textarea>`;else c=`<input data-k="${k}" type="${t==='num'?'number':t==='date'?'date':'text'}" ${t==='num'?'step="any"':''} value="${esc(v)}">`;
   return `<div class="${w||''}"><label>${l}</label>${c}</div>`}).join('');
- fsync();$('#dr [data-k=type]').onchange=fsync;$('#del').classList.toggle('hide',isNew);setTab(isNew?'dt':(t||'tl'));$('#ov').classList.add('on');$('#dr').classList.add('on');$('#p-tl').parentElement.scrollTop=0;dirty=false;$('#form').oninput=()=>{dirty=true};if(!pushed){try{history.pushState({p:1},'')}catch(e){}pushed=true}}
+ fsync();$('#dr [data-k=type]').onchange=fsync;$('#del').classList.toggle('hide',isNew);setTab(isNew?'dt':(t||'dt'));$('#ov').classList.add('on');$('#dr').classList.add('on');$('#p-tl').parentElement.scrollTop=0;dirty=false;$('#form').oninput=()=>{dirty=true};if(!pushed){try{history.pushState({p:1},'')}catch(e){}pushed=true}}
 function close(fromPop){if(!$('#dr').classList.contains('on'))return;
  const typed=$('#ux')&&$('#ux').value.trim();
  if((dirty||typed)&&!confirm('You have unsaved text on this project. Close without saving?')){if(fromPop===true){try{history.pushState({p:1},'')}catch(e){}pushed=true}return}
@@ -672,7 +672,7 @@ $('#save').onclick=()=>{const old=isNew?null:{...cur};const o={};$$('#dr [data-k
  o.name=o.name.trim();const newStage=o.stage;
  if(isNew){Object.assign(cur,o);cur.updates=[{id:nid(),date:today(),type:'Note',text:'Project added to the pipeline.',t:new Date().toISOString()}];cur.note='Project added to the pipeline.';S.projects.push(cur)}
  else{delete o.stage;Object.assign(cur,o);if(newStage!==old.stage)addUpd(cur,{type:'Stage change',text:'Stage changed from the details form.',to:newStage})}
- persist('Saved');dirty=false;isNew=false;head();timeline();filesPane();setTab('tl');render()};
+ persist('Saved');dirty=false;isNew=false;head();timeline();filesPane();setTab(tab);render()};
 $('#del').onclick=()=>{if(confirm(`Delete "${cur.name}" and its whole update history? This cannot be undone (restore from a backup if needed).`)){S.projects=S.projects.filter(p=>p!==cur);persist('Deleted');dirty=false;close();render()}};
 ['#cancel','#dx','#dback','#ov'].forEach(s=>$(s).onclick=()=>close());document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});window.addEventListener('popstate',()=>{if($('#dr').classList.contains('on'))close(true)});
 $('#add').onclick=()=>edit(null);
@@ -736,7 +736,7 @@ function filesView(all){const sp=$('#fvp'),v=sp.value;sp.innerHTML=all.map(p=>`<
  const n=ps.reduce((t,x)=>t+x.fl.length,0),tot=S.projects.reduce((t,p)=>t+(p.files||[]).reduce((a,m)=>a+m.size,0),0);
  $('#fcount').textContent=`${n} file${n==1?'':'s'} shown · ${(tot/1048576).toFixed(1)} MB saved in total`;
  $('#flist').innerHTML=ps.map(({p,fl})=>`<div class="card" style="margin-bottom:12px"><h2 class="fh" data-id="${p.sn}">${av(p,22)}${esc(p.name)} <span class="chip s2">${fl.length}</span></h2>${fl.slice().reverse().map(m=>fRow(p,m)).join('')}</div>`).join('')||'<div class="empty">No files match these filters.</div>';
- $$('.fh').forEach(h=>h.onclick=()=>edit(+h.dataset.id,'fl'));stg();dirUI()}
+ $$('.fh').forEach(h=>h.onclick=()=>edit(+h.dataset.id,'tl'));stg();dirUI()}
 $('#fvu').onclick=async()=>{const p=S.projects.find(x=>x.sn==$('#fvp').value),fs=[...$('#fvf').files];if(!p||!fs.length){toast('Choose a project and files');return}await saveFiles(p,fs,{kind:$('#fvk').value});$('#fvf').value='';toast(fs.length+' file(s) saved');render()};
 let SVGD={};
 function svgCard(){const ps=list().filter(p=>p.type==='SVG'),el=$('#svgc');el.parentElement.classList.toggle('hide',!ps.length);if(!ps.length)return;
@@ -1134,10 +1134,38 @@ function capTop(){const p=cur,el=document.getElementById('capLogo');if(!p||!el)r
  el.innerHTML=`${av(p,26)}<label class="btn" style="cursor:pointer;padding:3px 10px;font-size:12px">${p.logo?'Change logo':'Add logo'}<input type="file" id="lgi" accept="image/*" hidden></label>${p.logo?'<button class="btn" id="lgx" style="padding:3px 9px;font-size:12px" title="Remove logo">✕</button>':''}`;
  $('#lgi').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{p.logo=await logoOf(f);persist('Logo saved');head();capTop();render()}catch(x){toast('Could not read that image')}};
  const lx=$('#lgx');if(lx)lx.onclick=()=>{delete p.logo;persist('Logo removed');head();capTop();render()}}
+function capPlace(){const b=document.getElementById('capbox'),slot=document.getElementById('capslot'),hold=document.getElementById('caphold');if(!b)return;if(slot&&!isNew)slot.append(b);else if(hold)hold.append(b)}
+{const t9=timeline;timeline=function(){const b=document.getElementById('capbox'),h=document.getElementById('caphold');if(b&&h)h.append(b);t9();capPlace()}}
 {const e9=edit;edit=function(id,t){e9(id,t);
  const secs=[...document.querySelectorAll('#form > .sec')],h=secs.find(x=>/^Capacity/.test(x.textContent.trim()));
- const box=document.getElementById('p-cap');box.innerHTML='<div id="capLogo" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:6px"></div><div class="comp"><h4>Capacity</h4><div class="f" id="capgrid"></div></div>';
+ const box=document.getElementById('p-cap');box.innerHTML='<div id="capLogo" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:6px"></div><div id="caphold"></div>';
+ box.querySelector('#caphold').innerHTML='<div class="comp" id="capbox"><h4>Latest Capacity</h4><div class="f" id="capgrid"></div></div>';
  if(h){const g=box.querySelector('#capgrid');let n=h.nextElementSibling;while(n&&!n.classList.contains('sec')){const nx=n.nextElementSibling;g.append(n);n=nx}h.remove()}
- box.querySelector('#capgrid').oninput=()=>{dirty=true};capTop()}}
+ box.querySelector('#capgrid').oninput=()=>{dirty=true};capPlace();capTop()}}
 const head9=head;head=function(){head9();setTimeout(capTop)};
+
+/* per-project Word report, built fresh from the current data every time */
+async function projectWord(p){try{await lib('https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js','docx');const D=docx,W=9638;
+ const v=x=>x==null||x===''?null:String(x),n=(x,u,d=2)=>x==null||x===''||isNaN(+x)?null:fmt(x,d)+(u?' '+u:'');
+ const H=t=>new D.Paragraph({spacing:{before:260,after:100},keepNext:true,border:{bottom:{style:D.BorderStyle.SINGLE,size:6,color:'9D1C1F',space:2}},children:[new D.TextRun({text:t,bold:true,size:26,color:'7D1519'})]});
+ const P=(t,o={})=>new D.Paragraph({spacing:{after:o.after??60},children:[new D.TextRun({text:t,size:o.size||21,bold:!!o.bold,color:o.color,italics:!!o.it})]});
+ const kv=rows=>{rows=rows.filter(r=>r[1]!=null&&r[1]!=='');if(!rows.length)return P('No information recorded yet.',{it:1,color:'777777'});
+  return new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:[2900,W-2900],rows:rows.map((r,i)=>new D.TableRow({cantSplit:true,children:[new D.TableCell({width:{size:2900,type:D.WidthType.DXA},margins:{top:50,bottom:50,left:100,right:100},shading:{type:D.ShadingType.CLEAR,fill:'F7EDED'},children:[new D.Paragraph({children:[new D.TextRun({text:r[0],bold:true,size:19})]})]}),new D.TableCell({width:{size:W-2900,type:D.WidthType.DXA},margins:{top:50,bottom:50,left:100,right:100},children:String(r[1]).split('\n').map(l=>new D.Paragraph({children:[new D.TextRun({text:l,size:20})]}))})]}))})};
+ const t=p.type,cap=t==='SVG'?[['Transformer',n(p.tr,'kVA')],['Existing APFC',n(p.apfc,'kVAr')],['Proposed SVG size',n(p.svgk,'kVAr')],['SVG (kW)',n(p.skw,'kW')],['SVG (kWhr)',n(p.skwh,'kWhr')],['Existing solar PV',n(p.pv,'kW AC')]]:t==='BESS'||t==='SESS'?[['PCS',n(p.bkw,'kW')],['ESS',n(p.bkwh,'kWh')]]:[['Solar AC',n(p.ac,'kW')],['Solar DC',n(p.dc,'kWp')]];
+ const contact=[p.cname&&(p.cname+(p.cdes?' ('+p.cdes+')':'')),p.phone,p.email].filter(Boolean).join(' · ')||null;
+ const us=tlAll(p),fl=p.files||[],att=u=>fl.filter(m=>m.uid&&m.uid===u.id),gen=fl.filter(m=>!(m.uid&&us.some(x=>x.id===m.uid)));
+ const hist=us.length?us.flatMap(u=>{const a=att(u),o=[new D.Paragraph({spacing:{before:140,after:30},keepNext:true,children:[new D.TextRun({text:(u.date?fd(u.date):'Original record')+'  ·  '+u.type,bold:true,size:21,color:'7D1519'}),...(u.to?[new D.TextRun({text:'   ('+u.from+' → '+u.to+')',size:19,color:'555555'})]:[])]}),P(u.text||'–')];
+   if(u.next)o.push(P('Next step: '+u.next,{it:1,color:'1F3A66'}));if(a.length)o.push(P('Files: '+a.map(m=>m.name).join('; '),{size:18,color:'555555'}));return o}):[P('No updates logged yet.',{it:1})];
+ const doc=new D.Document({styles:{default:{document:{run:{font:'Calibri',size:21}}}},sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1134,bottom:1134,left:1134,right:1134}}},children:[
+  new D.Paragraph({children:[new D.TextRun({text:p.name,bold:true,size:36,color:'7D1519'})]}),
+  P([p.type,p.stage,(p.pri&&p.pri!=='—'?p.pri+' priority':'')].filter(Boolean).join('  ·  '),{size:22,bold:true}),P('Report generated '+fd(today())+' · OESL-BD Project Dashboard',{size:18,color:'777777',after:120}),
+  H('Project overview'),kv([['Stage',p.stage],['Type',p.type],['Priority',p.pri],['Pipeline year',v(p.year)],['District',v(p.dist)],['Address',v(p.addr||p.loc)],['Contact',contact],['Latest quotation',[v(p.ref),p.latest?fd(p.latest):null].filter(Boolean).join(' · ')||null],['Next step',v(p.next)]]),
+  H('Capacity'),kv([...cap,['Scope / note',v(p.cap)]]),
+  H('Site & survey'),kv([...(t==='Solar'?[['Roof type',p.roof&&p.roof!=='Not surveyed'?p.roof:null],['Available area',n(p.area,'m²',0)]]:[]),['Utility',p.util&&p.util!=='Not known'?p.util:null],['Supply voltage',v(p.volt)],['Sanctioned load',n(p.sload,'kW',0)],['Monthly bill',n(p.bill,'BDT',0)],['Generator / existing',v(p.gen)],['Survey status',v(p.sstat)],['Survey date',p.sdate?fd(p.sdate):null],['Surveyed by',v(p.sby)],['Findings',v(p.snote)]]),
+  H('Commercial'),kv([['Estimated value',n(p.val,'BDT',0)],['Expected order date',p.eorder?fd(p.eorder):null],['Decision maker',v(p.dm)],['Competitors',v(p.comp)],['Payment terms',v(p.pay)]]),
+  H('Update history'),...hist,
+  ...(gen.length?[H('Other files'),...gen.map(m=>P('• '+m.name+' ('+fd(m.date)+')'))]:[])]}]});
+ const u=URL.createObjectURL(await D.Packer.toBlob(doc)),a=document.createElement('a');a.href=u;a.download='OESL_'+safe(p.name)+'_'+today()+'.docx';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);toast('Word report downloaded')}
+ catch(e){console.error(e);toast('Could not create the Word report. Check your internet connection.')}}
+{const d9=dqa;dqa=function(){d9();const el=$('#dqa');if(!el||!cur||isNew)return;el.insertAdjacentHTML('beforeend','<button class="qb" id="qword" type="button">'+I.doc+'<span>Word report</span></button>');$('#qword').onclick=()=>projectWord(cur)}}
 </script></body></html>
