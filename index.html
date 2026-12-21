@@ -744,4 +744,58 @@ function sessCard(all){const el=$('#sessc');if(!el)return;const rows=all.flatMap
 baseline();render();
 {const so=document.createElement('button');so.className='hbtn';so.textContent='Sign out';so.onclick=()=>{try{localStorage.removeItem(LSK);localStorage.removeItem(CSK)}catch(e){}location.reload()};const sv=document.querySelector('.save');if(sv)sv.before(so)}
 reconnect();
+
+/* merged fields + auto-fill from quotation */
+{const drop=['loc','lat','lng','wa','cname2'];
+for(let i=FLD.length-1;i>=0;i--){const [k,l]=FLD[i];if(drop.includes(k)||(k==='_s'&&(l==='Location & map'||l==='Quotation')))FLD.splice(i,1)}
+const lab={addr:'Address',gmap:'Google Maps link or lat, long',contact:'Other contacts / notes',phone:'Phone / WhatsApp'};
+FLD.forEach(f=>{if(lab[f[0]])f[1]=lab[f[0]];if(f[0]==='_s'&&f[1]==='Contact person')f[1]='Contact & address';if(f[0]==='_s'&&f[1]==='Capacity')f[1]='Capacity & quotation'})}
+const inp=k=>$('#form [data-k="'+k+'"]');
+const lib=(u,g)=>window[g]?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const CDN='https://cdnjs.cloudflare.com/ajax/libs/';
+async function textOf(f){const n=f.name.toLowerCase(),b=await f.arrayBuffer();
+ if(n.endsWith('.pdf')){await lib(CDN+'pdf.js/3.11.174/pdf.min.js','pdfjsLib');pdfjsLib.GlobalWorkerOptions.workerSrc=CDN+'pdf.js/3.11.174/pdf.worker.min.js';
+  const d=await pdfjsLib.getDocument({data:b}).promise;let t='';for(let i=1;i<=Math.min(d.numPages,8);i++){const c=await(await d.getPage(i)).getTextContent();t+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n'}return t}
+ if(n.endsWith('.docx')){await lib(CDN+'mammoth/1.6.0/mammoth.browser.min.js','mammoth');return(await mammoth.extractRawText({arrayBuffer:b})).value}
+ if(/\.xlsx?$/.test(n)){await lib(CDN+'xlsx/0.18.5/xlsx.full.min.js','XLSX');const w=XLSX.read(b);return w.SheetNames.map(s=>XLSX.utils.sheet_to_csv(w.Sheets[s]).replace(/,+/g,' ')).join('\n')}
+ return ''}
+function parseQuote(t){const o={},g=(re,s=t)=>{const m=s.match(re);return m?m[1].trim():''},num=re=>{const v=g(re);return v?+v.replace(/,/g,''):null};
+ const to=g(/(?:^|\n)\s*(?:To\b|Attn\b|Attention\b|Prepared for|Submitted to|Client\b)\s*[:,]?([\s\S]{0,450})/i);
+ o.ref=g(/(OESL[A-Z]*\/[A-Za-z0-9_\-\/.]+)/);
+ const r=o.ref.match(/REV[_\- ]?(\d+)/i);if(r)o.nrev=+r[1];
+ o.name=g(/([A-Z][A-Za-z&.'() -]{2,60}?\b(?:Ltd\.?|Limited|PLC|Industries|Mills))/,to);if(/orient/i.test(o.name))o.name='';
+ o.cname=g(/((?:Mr|Ms|Mrs|Md|Engr)\.? [A-Z][A-Za-z. ]{2,40})/,to);
+ o.cdes=g(/\b((?:Managing Director|Director|Chairman|General Manager|GM|DGM|AGM|Manager|CEO|CFO)(?: ?\([^)\n]{2,30}\))?)/,to);
+ o.phone=g(/((?:\+?88)?01[3-9]\d{2}[ -]?\d{6})/,to);o.email=g(/([\w.+-]+@(?!orient)[\w-]+\.[\w.]+)/i,to);
+ o.addr=g(/(?:Address|Location|Site)\s*[:\-]\s*([^\n]{8,120})/i)||g(/\n([^\n]*(?:Gazipur|Dhaka|Narayanganj|Savar|Chattogram|Chittagong|Mymensingh|Tangail|Narsingdi|Cumilla)[^\n]*)/i,'\n'+to);
+ o.dist=g(/\b(Gazipur|Dhaka|Narayanganj|Chattogram|Chittagong|Mymensingh|Tangail|Narsingdi|Cumilla|Khulna|Rajshahi|Sylhet|Bogura|Rangpur|Manikganj|Munshiganj|Habiganj)\b/i,o.addr||to);
+ o.dc=num(/([\d,]+(?:\.\d+)?)\s*kWp\b/i);o.ac=num(/([\d,]+(?:\.\d+)?)\s*kW\s*\(?AC\b/i);
+ o.bkwh=num(/([\d,]+(?:\.\d+)?)\s*kWh\s*(?:BESS|battery)/i)??num(/(?:BESS|battery)[^\n]{0,40}?([\d,]+(?:\.\d+)?)\s*kWh\b/i);
+ const d=g(/\b(\d{1,2}[ \/.-](?:\d{1,2}|[A-Za-z]{3,9})[ \/.,-]+20\d\d)\b/);
+ if(d){const p=d.split(/[ \/.,-]+/),m=isNaN(p[1])?MON.findIndex(x=>x.toLowerCase()===p[1].slice(0,3).toLowerCase())+1:+p[1];if(m>0&&m<13)o.latest=`${p[2]}-${String(m).padStart(2,'0')}-${p[0].padStart(2,'0')}`}
+ for(const k in o)if(o[k]==null||o[k]==='')delete o[k];return o}
+const NEWER=['ref','nrev','latest','ac','dc','bkwh'];
+/* quotation values replace older ones only if the quote is not older; other fields fill blanks */
+function merge(p,q){const done=[],newer=!p.latest||!q.latest||q.latest>=p.latest;
+ for(const k in q){const have=k==='addr'?(p.addr||p.loc):p[k];if((have==null||have===''||(NEWER.includes(k)&&newer))&&String(have??'')!==String(q[k])){p[k]=q[k];done.push(k);if(k==='addr')p.loc=q[k]}}
+ if(q.latest&&!p.first){p.first=q.latest;done.push('first')}return done}
+async function readQuote(f){try{const t=await textOf(f);if(t.replace(/\s/g,'').length<40){toast('No readable text in '+f.name+' (scan or photo). Fill it by hand.');return null}
+ return /quotation|proposal|offer|OESL/i.test(t)?parseQuote(t):null}catch(e){toast('Could not read '+f.name);return null}}
+const saveFiles0=saveFiles;saveFiles=async function(p,fs,o){await saveFiles0(p,fs,o);if(!GH||!GH.write)return;const all=new Set;
+ for(const f of fs){const q=await readQuote(f);if(!q)continue;delete q.name;merge(p,q).forEach(k=>{all.add(k);if(cur===p&&inp(k))inp(k).value=p[k]})}
+ if(all.size){persist('Auto-filled '+all.size+' details');if(cur===p)head();render()}};
+let pending=null;
+const edit0=edit;edit=function(id,t){edit0(id,t);pending=null;const p=cur,c=coords(p);
+ const set=(k,v)=>{const e=inp(k);if(e){e.value=v;e.defaultValue=v;if(e.tagName==='TEXTAREA')e.value=v}};
+ set('addr',p.addr||p.loc||'');set('gmap',p.gmap||(c?c.join(', '):''));set('contact',[p.cname2,p.contact].filter(Boolean).join('\n'));
+ $('#form').insertAdjacentHTML('afterbegin','<div class="w"><label class="btn p" style="cursor:pointer;display:inline-block">⬆ Fill from quotation (PDF, Word, Excel)<input type="file" id="qf" accept=".pdf,.docx,.xlsx,.xls" hidden></label></div>');
+ $('#qf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const q=await readQuote(f);if(!q){return}
+  const now={...cur};$$('#form [data-k]').forEach(x=>now[x.dataset.k]=x.value);const done=merge(now,q);done.forEach(k=>{if(inp(k))inp(k).value=now[k]});
+  pending=f;dirty=true;toast(done.length+' details filled. Check them, then press Save details.')}};
+const save0=$('#save').onclick;$('#save').onclick=async e=>{const p=cur,a=inp('addr').value.trim(),g=inp('gmap'),ph=inp('phone').value.trim(),f=pending;
+ if(!inp('name').value.trim())return save0(e);
+ p.loc=a;p.cname2='';if(!p.wa||p.wa===p.phone)p.wa=ph;
+ if(g.value!==g.defaultValue){const m=g.value.match(/^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/);p.coords=null;p.lat=m?+m[1]:null;p.lng=m?+m[2]:null}
+ pending=null;save0(e);if(f)await saveFiles(p,[f],{kind:'Other'})};
+const dsum0=dsum;dsum=function(){dsum0();const c=$('#dsum .sc > div');if(c)c.querySelectorAll(':scope > h4:first-child, :scope > h4:first-child + *, :scope > .cl').forEach(x=>x.remove())};
 </script></body></html>
