@@ -193,9 +193,9 @@ tbody tr:nth-child(even) td{background:rgba(41,182,246,.035)}
 #sessc .tw{max-height:420px}#sessc td small{color:var(--mute)}#sessc .tj{margin-top:2px}
 </style><style>
 /* ===== v3: cleaner palette, filters, sections, project page ===== */
-:root{--gold:#fff;--c0:#0ea5e9;--c1:#14b8a6;--c2:#4f46e5;--c3:#a855f7;--c4:#16a34a;--c5:#64748b;--c6:#dc2626;--b0:#e0f2fe;--b1:#ccfbf1;--b2:#e0e7ff;--b3:#f3e8ff;--b4:#dcfce7;--b5:#e2e8f0;--b6:#fee2e2;--t-solar:#2563eb;--t-both:#8b5cf6;--t-bess:#0d9488;--t-svg:#db2777}
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--c0:#38bdf8;--c1:#2dd4bf;--c2:#818cf8;--c3:#c084fc;--c4:#4ade80;--c5:#94a3b8;--c6:#f87171;--b0:#0c2c3f;--b1:#0d3430;--b2:#22265c;--b3:#2f1d4d;--b4:#12351f;--b5:#222d3d;--b6:#3f1d21;--t-solar:#60a5fa;--t-both:#a78bfa;--t-bess:#2dd4bf;--t-svg:#f472b6}}
-:root[data-theme="dark"]{--c0:#38bdf8;--c1:#2dd4bf;--c2:#818cf8;--c3:#c084fc;--c4:#4ade80;--c5:#94a3b8;--c6:#f87171;--b0:#0c2c3f;--b1:#0d3430;--b2:#22265c;--b3:#2f1d4d;--b4:#12351f;--b5:#222d3d;--b6:#3f1d21;--t-solar:#60a5fa;--t-both:#a78bfa;--t-bess:#2dd4bf;--t-svg:#f472b6}
+:root{--gold:#fff;--c0:#0ea5e9;--c1:#14b8a6;--c2:#4f46e5;--c3:#a855f7;--c4:#16a34a;--c5:#64748b;--c6:#dc2626;--b0:#e0f2fe;--b1:#ccfbf1;--b2:#e0e7ff;--b3:#f3e8ff;--b4:#dcfce7;--b5:#e2e8f0;--b6:#fee2e2;--t-solar:#2563eb;--t-both:#8b5cf6;--t-bess:#0d9488;--t-svg:#db2777;--t-mg:#ea8a00}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){--c0:#38bdf8;--c1:#2dd4bf;--c2:#818cf8;--c3:#c084fc;--c4:#4ade80;--c5:#94a3b8;--c6:#f87171;--b0:#0c2c3f;--b1:#0d3430;--b2:#22265c;--b3:#2f1d4d;--b4:#12351f;--b5:#222d3d;--b6:#3f1d21;--t-solar:#60a5fa;--t-both:#a78bfa;--t-bess:#2dd4bf;--t-svg:#f472b6;--t-mg:#fbbf24}}
+:root[data-theme="dark"]{--c0:#38bdf8;--c1:#2dd4bf;--c2:#818cf8;--c3:#c084fc;--c4:#4ade80;--c5:#94a3b8;--c6:#f87171;--b0:#0c2c3f;--b1:#0d3430;--b2:#22265c;--b3:#2f1d4d;--b4:#12351f;--b5:#222d3d;--b6:#3f1d21;--t-solar:#60a5fa;--t-both:#a78bfa;--t-bess:#2dd4bf;--t-svg:#f472b6;--t-mg:#fbbf24}
 header{border-bottom:3px solid rgba(255,255,255,.22)}
 nav button.on,.tabs button.on{border-color:#fff}
 .hbtn.pri,:root[data-theme="dark"] .hbtn.pri{background:#fff;border-color:#fff;color:#7d1519;font-weight:700}.hbtn.pri:hover{background:#f6eaeb}
@@ -380,7 +380,7 @@ div:has(>#flk),#flk,#fvk,#fpc{display:none!important}</style><style>#dfoot #canc
 <input type="file" id="file" accept=".json" class="hide"><div class="toast" id="toast"></div><div id="tip"></div>
 <script>
 const SEED=[],STAGES=["Lead / Early Stage","Proposal Preparation","Proposal Under Review","Negotiation / Revision","Won / Commissioned","On Hold / Delayed","Bid Lost"],KEY="oesl_pipeline_v2",SYNC="x";
-const TYPES=['Solar','BESS','SESS','SVG'],PRIS=['High','Medium','Low','Unlabeled','Not rated','—'];
+const TYPES=['Solar','BESS','SESS','SVG','Microgrid'],PRIS=['High','Medium','Low','Unlabeled','Not rated','—'];
 const UT=[['Call','📞',0],['Meeting','👥',1],['Site visit','📍',2],['Proposal / offer','📄',3],['Follow-up','🔁',4],['Stage change','⇄',5],['Note','📝',6],['Original record','🗂',6]];
 const utI=Object.fromEntries(UT.map((u,i)=>[u[0],i]));
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -525,7 +525,7 @@ let F=FD(),view='overview',sort={k:'sn',d:1},grp='',fopen=window.innerWidth>900;
 const PL=v=>v==='—'?'None':v;
 const distList=()=>{const c={};S.projects.forEach(p=>{const d=p.dist||'Not specified';c[d]=(c[d]||0)+1});return Object.keys(c).sort((a,b)=>(a==='Not specified')-(b==='Not specified')||c[b]-c[a]||a.localeCompare(b))};
 const yearList=()=>[...new Set(S.projects.map(p=>String(p.year)).filter(y=>y&&y!=='undefined'&&y!=='null'))].sort();
-const GRP={stage:{l:'Stage',v:()=>STAGES,g:p=>p.stage,c:v=>`var(--c${sIdx[v]})`},type:{l:'Type',v:()=>TYPES,g:p=>p.type,c:v=>({Solar:'var(--t-solar)',BESS:'var(--t-bess)',SESS:'var(--t-both)',SVG:'var(--t-svg)'})[v]},pri:{l:'Priority',v:()=>PRIS,g:p=>p.pri,t:PL,c:v=>({High:'#22c55e',Medium:'#38bdf8',Low:'#94a3b8'})[v]||'#cbd5e1'},year:{l:'Year',v:yearList,g:p=>String(p.year)},dist:{l:'District',v:distList,g:p=>p.dist||'Not specified'}};
+const GRP={stage:{l:'Stage',v:()=>STAGES,g:p=>p.stage,c:v=>`var(--c${sIdx[v]})`},type:{l:'Type',v:()=>TYPES,g:p=>p.type,c:v=>({Solar:'var(--t-solar)',BESS:'var(--t-bess)',SESS:'var(--t-both)',SVG:'var(--t-svg)',Microgrid:'var(--t-mg)'})[v]},pri:{l:'Priority',v:()=>PRIS,g:p=>p.pri,t:PL,c:v=>({High:'#22c55e',Medium:'#38bdf8',Low:'#94a3b8'})[v]||'#cbd5e1'},year:{l:'Year',v:yearList,g:p=>String(p.year)},dist:{l:'District',v:distList,g:p=>p.dist||'Not specified'}};
 const daysAgo=d=>d?Math.floor((Date.now()-new Date(d+'T00:00:00'))/864e5):null;
 const hasContact=p=>!!(p.cname||p.phone||p.email||p.contact);
 const rngOk=(v,lo,hi)=>(lo===''||(+v||0)>=+lo)&&(hi===''||(+v||0)<=+hi);
@@ -547,7 +547,7 @@ const activeList=()=>{const a=[];GKEYS.forEach(g=>F[g].forEach(v=>a.push({g,v,t:
  [['files','Has files'],['noContact','No contact person'],['noMap','No map location'],['noNext','No next step']].forEach(([k,t])=>{if(F[k])a.push({k:[k],t})});return a};
 const sig=f=>JSON.stringify([...GKEYS.map(g=>[...f[g]].sort()),f.acMin,f.acMax,f.kwhMin,f.kwhMax,f.upd,f.from,f.to,f.files,f.noContact,f.noMap,f.noNext]);
 const preF=pre=>{const f=FD();for(const k in pre)f[k]=f[k] instanceof Set?new Set(pre[k]):pre[k];return f};
-const QV=[['All projects',{}],['Active pipeline',{stage:STAGES.slice(0,4)}],['Negotiation',{stage:[STAGES[3]]}],['Needs follow-up',{stage:STAGES.slice(0,4),upd:'old30'}],['High priority',{pri:['High']}],['Solar',{type:['Solar']}],['BESS / SESS',{type:['BESS','SESS']}],['SVG',{type:['SVG']}],['Won',{stage:[STAGES[4]]}],['On hold',{stage:[STAGES[5]]}],['Lost',{stage:[STAGES[6]]}]];
+const QV=[['All projects',{}],['Active pipeline',{stage:STAGES.slice(0,4)}],['Negotiation',{stage:[STAGES[3]]}],['Needs follow-up',{stage:STAGES.slice(0,4),upd:'old30'}],['High priority',{pri:['High']}],['Solar',{type:['Solar']}],['BESS / SESS',{type:['BESS','SESS']}],['SVG',{type:['SVG']}],['Microgrid',{type:['Microgrid']}],['Won',{stage:[STAGES[4]]}],['On hold',{stage:[STAGES[5]]}],['Lost',{stage:[STAGES[6]]}]];
 const INP=['acMin','acMax','kwhMin','kwhMax','from','to','upd'],CHK=['files','noContact','noMap','noNext'];
 function syncInputs(){INP.forEach(k=>{const e=$('#f-'+k);if(e)e.value=F[k]});CHK.forEach(k=>{const e=$('#f-'+k);if(e)e.checked=F[k]});$('#q').value=F.q}
 function toggleF(g,v){F[g].has(v)?F[g].delete(v):F[g].add(v);if(view==='overview'){view='register';$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v==='register'))}render()}
@@ -595,7 +595,7 @@ function overview(all,fs,act){const hold=all.filter(p=>p.stage===STAGES[5]);
  $('#hot').innerHTML=hot.length?hot.map(p=>`<div class="it" data-id="${p.sn}"><b>${av(p,18)}${esc(p.name)}</b><small>${esc([p.ac?fmt(p.ac)+' kW AC':'',p.bkwh?fmt(p.bkwh)+' kWh BESS':''].filter(Boolean).join(' · ')||p.cap||'')}</small><br><small>➜ ${esc(p.next)}</small></div>`).join(''):'<small>No projects in this stage for the current filters.</small>';
  $$('.it').forEach(e=>e.onclick=()=>edit(+e.dataset.id));
 
- const tc=TYPES.map(t=>all.filter(p=>p.type===t).length),tot=Math.max(all.length,1),cc=['var(--t-solar)','var(--t-bess)','var(--t-svg)'];let a=0;
+ const tc=TYPES.map(t=>all.filter(p=>p.type===t).length),tot=Math.max(all.length,1),cc=['var(--t-solar)','var(--t-bess)','var(--t-both)','var(--t-svg)','var(--t-mg)'];let a=0;
  $('#ring').style.background=`conic-gradient(${tc.map((n,i)=>{const s=a;a+=n/tot*100;return `${cc[i]} ${s}% ${a}%`}).join(',')})`;$('#ring').dataset.c=all.length;
  $('#lg').innerHTML=TYPES.map((t,i)=>`<div><i style="background:${cc[i]}"></i>${t}<b>${tc[i]}</b></div>`).join('');
  const dc={};all.forEach(p=>{if(p.dist&&p.dist!=='Not specified')dc[p.dist]=(dc[p.dist]||0)+1});
@@ -628,9 +628,9 @@ $$('.tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.t));
 function head(){const p=cur;setTimeout(()=>{if(cur){dqa();dsum()}});$('#dt').innerHTML=isNew?'New project':av(p,26)+esc(p.name);$('#tabFl').textContent='Files'+(!isNew&&(p.files||[]).length?` (${p.files.length})`:'');
  $('#dch').innerHTML=isNew?'':`${chip(p.stage)}<span class="chip" style="--bb:rgba(255,255,255,.14);--cc:#fff">${esc(p.type)}</span><span class="chip" style="--bb:rgba(255,255,255,.14);--cc:#fff"><i class="dot p-${esc(p.pri)}"></i>${esc(p.pri)} priority</span>`;
  $('#dmeta').innerHTML=isNew?'':[p.loc?`📍 ${esc(p.loc)}${p.coords?` · <a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${p.coords[0]},${p.coords[1]}">map</a>`:''}`:'',p.contact?`👤 ${esc(p.contact)}`:'',p.ref?`📄 ${esc(p.ref)}`:''].filter(Boolean).map(x=>`<span>${x}</span>`).join('');
- $('#dkp').innerHTML=isNew?'':[...(p.type==='SVG'?[['Transformer',p.tr?fmt(p.tr)+' kVA':'–'],['APFC',p.apfc?fmt(p.apfc)+' kVAr':'–'],['SVG size',p.svgk?fmt(p.svgk)+' kVAr':'–']]:(p.type==='BESS'||p.type==='SESS'?[['PCS',p.bkw?fmt(p.bkw)+' kW':'–'],['ESS',p.bkwh?fmt(p.bkwh)+' kWh':'–']]:[['AC',p.ac?fmt(p.ac)+' kW':'–'],['DC',p.dc?fmt(p.dc,2)+' kWp':'–']])),['Updates',p.updates.length],['Last update',fd(lastDate(p))]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}
+ $('#dkp').innerHTML=isNew?'':[...(p.type==='SVG'?[['Transformer',p.tr?fmt(p.tr)+' kVA':'–'],['APFC',p.apfc?fmt(p.apfc)+' kVAr':'–'],['SVG size',p.svgk?fmt(p.svgk)+' kVAr':'–']]:(p.type==='Microgrid'?[['Solar AC',p.ac?fmt(p.ac)+' kW':'–'],['Solar DC',p.dc?fmt(p.dc,2)+' kWp':'–'],['PCS',p.bkw?fmt(p.bkw)+' kW':'–'],['ESS',p.bkwh?fmt(p.bkwh)+' kWh':'–']]:p.type==='BESS'||p.type==='SESS'?[['PCS',p.bkw?fmt(p.bkw)+' kW':'–'],['ESS',p.bkwh?fmt(p.bkwh)+' kWh':'–']]:[['AC',p.ac?fmt(p.ac)+' kW':'–'],['DC',p.dc?fmt(p.dc,2)+' kWp':'–']])),['Updates',p.updates.length],['Last update',fd(lastDate(p))]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('')}
 const CAPD={ac:['Solar AC','kW'],dc:['Solar DC','kWp'],bkw:['PCS','kW'],bkwh:['ESS','kWh'],svgk:['SVG size','kVAr'],skw:['SVG','kW'],skwh:['SVG','kWhr']};
-const capKeys=t=>t==='SVG'?['svgk','skw','skwh']:t==='BESS'||t==='SESS'?['bkw','bkwh']:['ac','dc'];
+const capKeys=t=>t==='SVG'?['svgk','skw','skwh']:t==='Microgrid'?['ac','dc','bkw','bkwh']:t==='BESS'||t==='SESS'?['bkw','bkwh']:['ac','dc'];
 const capText=c=>Object.keys(CAPD).filter(k=>c&&c[k]!=null).map(k=>CAPD[k][0]+' '+fmt(c[k],2)+' '+CAPD[k][1]).join(' · ');
 const capInputs=(p,src)=>`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">`+capKeys(p.type).map(k=>`<div><label style="font-size:11px;color:var(--mute);font-weight:650;text-transform:uppercase;letter-spacing:.4px">${CAPD[k][0]} (${CAPD[k][1]})</label><input type="number" step="any" data-c="${k}" value="${src&&src[k]!=null?src[k]:''}" style="width:100%"></div>`).join('')+`</div>`;
 const readCap=el=>{const o={};el.querySelectorAll('[data-c]').forEach(e=>{if(e.value!==''&&!isNaN(+e.value))o[e.dataset.c]=+e.value});return o};
@@ -898,7 +898,7 @@ const edit1=edit;edit=function(id,t){edit1(id,t);const q=$('#qf');let before={};
   pending=q._list.length?[...q._list]:null;dirty=true;toast(Object.keys(before).length+' details filled from '+q._list.length+' file(s). Press Save details.')}};
 
 /* dashboard: trimmed cards, new monthly chart and project matrix */
-{const card=id=>document.getElementById(id).closest('.card'),TC=['var(--t-solar)','var(--t-bess)','var(--t-both)','var(--t-svg)'];
+{const card=id=>document.getElementById(id).closest('.card'),TC=['var(--t-solar)','var(--t-bess)','var(--t-both)','var(--t-svg)','var(--t-mg)'];
 card('hot').classList.add('hide');card('capBars').classList.add('hide');
 const mix=card('ring');mix.classList.replace('c3','c12');card('distBars').classList.replace('c3','c12');
 $('#sec-cap').innerHTML='<span>2</span>Project mix <small>by type, stage and district</small>';
@@ -1005,7 +1005,7 @@ function oeslBook(ExcelJS,data,STG,TYP,asOf){
  [11,12,13,14].forEach(i=>D.getColumn(i).hidden=true);
  const f=c=>({type:'pattern',pattern:'solid',fgColor:{argb:'FF'+c}}),W={argb:'FFFFFFFF'};
  const paint=(ws,a,bg,fg,o={})=>{const c=ws.getCell(a);c.fill=f(bg);c.font={...c.font,color:{argb:'FF'+fg},...o}};
- const SC=['BBDEFB','FFE0B2','FFF59D','E1BEE7','A5D6A7','CFD8DC','FFCDD2'],TC={'Solar':'FFECB3','BESS':'B3E5FC','SESS':'C8E6C9','SVG':'D1C4E9'},PC={High:'81C784',Medium:'FFCC80',Low:'CFD8DC'};
+ const SC=['BBDEFB','FFE0B2','FFF59D','E1BEE7','A5D6A7','CFD8DC','FFCDD2'],TC={'Solar':'FFECB3','BESS':'B3E5FC','SESS':'C8E6C9','SVG':'D1C4E9','Microgrid':'FFE082'},PC={High:'81C784',Medium:'FFCC80',Low:'CFD8DC'};
  let s=11;[['Stage',STG,'D',3,'1565C0',SC],['Type',TYP,'E',4,'00695C',TYP.map(t=>TC[t])],['Priority',['High','Medium','Low'],'C',2,'C62828',Object.values(PC)]].forEach(([label,keys,col,j,dark,tints])=>{
   head(D,s,2,[label,'Projects','AC (MW)','BESS (MWh)','Chart (projects)','','']);D.mergeCells(`F${s}:H${s}`);for(const k of 'BCDEF')paint(D,k+s,dark,'FFFFFF');s++;
   keys.forEach((k,i)=>{const a=data.filter(d=>d[j]===k),c=`${rg(col)},$B${s},${rg('N')},1`;
@@ -1144,7 +1144,7 @@ async function projectWord(p){try{await lib('https://cdn.jsdelivr.net/npm/docx@8
  const P=(t,o={})=>new D.Paragraph({spacing:{after:o.after??60},children:[new D.TextRun({text:t,size:o.size||21,bold:!!o.bold,color:o.color,italics:!!o.it})]});
  const kv=rows=>{rows=rows.filter(r=>r[1]!=null&&r[1]!=='');if(!rows.length)return P('No information recorded yet.',{it:1,color:'777777'});
   return new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:[2900,W-2900],rows:rows.map((r,i)=>new D.TableRow({cantSplit:true,children:[new D.TableCell({width:{size:2900,type:D.WidthType.DXA},margins:{top:50,bottom:50,left:100,right:100},shading:{type:D.ShadingType.CLEAR,fill:'F7EDED'},children:[new D.Paragraph({children:[new D.TextRun({text:r[0],bold:true,size:19})]})]}),new D.TableCell({width:{size:W-2900,type:D.WidthType.DXA},margins:{top:50,bottom:50,left:100,right:100},children:String(r[1]).split('\n').map(l=>new D.Paragraph({children:[new D.TextRun({text:l,size:20})]}))})]}))})};
- const t=p.type,cap=t==='SVG'?[['Transformer',n(p.tr,'kVA')],['Existing APFC',n(p.apfc,'kVAr')],['Proposed SVG size',n(p.svgk,'kVAr')],['SVG (kW)',n(p.skw,'kW')],['SVG (kWhr)',n(p.skwh,'kWhr')],['Existing solar PV',n(p.pv,'kW AC')]]:t==='BESS'||t==='SESS'?[['PCS',n(p.bkw,'kW')],['ESS',n(p.bkwh,'kWh')]]:[['Solar AC',n(p.ac,'kW')],['Solar DC',n(p.dc,'kWp')]];
+ const t=p.type,cap=t==='SVG'?[['Transformer',n(p.tr,'kVA')],['Existing APFC',n(p.apfc,'kVAr')],['Proposed SVG size',n(p.svgk,'kVAr')],['SVG (kW)',n(p.skw,'kW')],['SVG (kWhr)',n(p.skwh,'kWhr')],['Existing solar PV',n(p.pv,'kW AC')]]:t==='Microgrid'?[['Solar AC',n(p.ac,'kW')],['Solar DC',n(p.dc,'kWp')],['PCS',n(p.bkw,'kW')],['ESS',n(p.bkwh,'kWh')]]:t==='BESS'||t==='SESS'?[['PCS',n(p.bkw,'kW')],['ESS',n(p.bkwh,'kWh')]]:[['Solar AC',n(p.ac,'kW')],['Solar DC',n(p.dc,'kWp')]];
  const contact=[p.cname&&(p.cname+(p.cdes?' ('+p.cdes+')':'')),p.phone,p.email].filter(Boolean).join(' · ')||null;
  const us=tlAll(p),fl=p.files||[],att=u=>fl.filter(m=>m.uid&&m.uid===u.id),gen=fl.filter(m=>!(m.uid&&us.some(x=>x.id===m.uid)));
  const hist=us.length?us.flatMap(u=>{const a=att(u),o=[new D.Paragraph({spacing:{before:140,after:30},keepNext:true,children:[new D.TextRun({text:(u.date?fd(u.date):'Original record')+'  ·  '+u.type,bold:true,size:21,color:'7D1519'}),...(u.to?[new D.TextRun({text:'   ('+u.from+' → '+u.to+')',size:19,color:'555555'})]:[])]}),P(u.text||'–')];
