@@ -105,7 +105,7 @@ td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top}tr.m{
 .tl .sg{font-size:11.5px;font-weight:650}.tl .ac{margin-left:auto;display:none;gap:4px}.tl .bx:hover .ac{display:flex}.tl .ac button{background:none;border:0;color:var(--mute);font-size:12px;padding:2px 6px;border-radius:6px}.tl .ac button:hover{background:var(--accent-soft);color:var(--accent)}
 .tl textarea{width:100%;min-height:70px;background:var(--surface2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
 .empty{color:var(--mute);text-align:center;padding:24px;border:1px dashed var(--line);border-radius:12px}
-.ty0{--ib:var(--b2);--ic:var(--c2)}.ty1{--ib:var(--b3);--ic:var(--c3)}.ty2{--ib:var(--b1);--ic:var(--c1)}.ty3{--ib:var(--b5);--ic:var(--c5)}.ty4{--ib:var(--b0);--ic:var(--c0)}.ty5{--ib:var(--b4);--ic:var(--c4)}.ty6{--ib:var(--b0);--ic:var(--mute)}
+.ty0{--ib:var(--b2);--ic:var(--c2)}.ty1{--ib:var(--b3);--ic:var(--c3)}.ty2{--ib:var(--b1);--ic:var(--c1)}.ty3{--ib:var(--b5);--ic:var(--c5)}.ty4{--ib:var(--b0);--ic:var(--c0)}.ty5{--ib:var(--b4);--ic:var(--c4)}.ty7{--ib:var(--b4);--ic:var(--c3)}.ty6{--ib:var(--b0);--ic:var(--mute)}
 .cnt{display:inline-flex;gap:4px;align-items:center}
 #distBars .hb{grid-template-columns:96px 1fr 30px}.hide{display:none!important}
 @media print{header,.bar,.drawer,.ov,.note{display:none!important}body{background:#fff}}
@@ -381,7 +381,7 @@ div:has(>#flk),#flk,#fvk,#fpc{display:none!important}</style><style>#dfoot #canc
 <script>
 const SEED=[],STAGES=["Lead / Early Stage","Proposal Preparation","Proposal Under Review","Negotiation / Revision","Won / Commissioned","On Hold / Delayed","Bid Lost"],KEY="oesl_pipeline_v2",SYNC="x";
 const TYPES=['Solar','BESS','SESS','SVG','Microgrid'],PRIS=['High','Medium','Low','Unlabeled','Not rated','—'];
-const UT=[['Call','📞',0],['Meeting','👥',1],['Site visit','📍',2],['Proposal / offer','📄',3],['Follow-up','🔁',4],['Stage change','⇄',5],['Note','📝',6],['Original record','🗂',6]];
+const UT=[['Call','📞',0],['Meeting','👥',1],['Site visit','📍',2],['Proposal / offer','📄',3],['Follow-up','🔁',4],['Stage change','⇄',5],['Note','📝',6],['Original record','🗂',6],['Feasibility Studies','📊',7]];
 const utI=Object.fromEntries(UT.map((u,i)=>[u[0],i]));
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -644,7 +644,7 @@ const readCap=el=>{const o={};el.querySelectorAll('[data-c]').forEach(e=>{if(e.v
 function recapProject(p){const us=tlAll(p).filter(u=>u.cap).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.t||'').localeCompare(b.t||''));us.forEach(u=>Object.assign(p,u.cap))}
 function timeline(){const p=cur;if(isNew){$('#p-tl').innerHTML='<div class="empty">Fill in the details and save the project — then you can log updates here.</div>';return}
  const us=tlAll(p);
- $('#p-tl').innerHTML=`<details class="comp"><summary><b>＋ Log a new update</b> <small style="color:var(--mute)">(click to open)</small></summary><div class="g"><div><label>Date</label><input type="date" id="ud" value="${today()}"></div><div><label>Type</label><select id="ut">${UT.slice(0,7).map(u=>`<option>${u[0]}</option>`).join('')}</select></div><div><label>Move stage to</label><select id="us"><option value="">Keep current stage</option>${STAGES.filter(s=>s!==p.stage).map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>
+ $('#p-tl').innerHTML=`<details class="comp"><summary><b>＋ Log a new update</b> <small style="color:var(--mute)">(click to open)</small></summary><div class="g"><div><label>Date</label><input type="date" id="ud" value="${today()}"></div><div><label>Type</label><select id="ut">${UT.filter(u=>u[0]!=='Original record').map(u=>`<option>${u[0]}</option>`).join('')}</select></div><div><label>Move stage to</label><select id="us"><option value="">Keep current stage</option>${STAGES.filter(s=>s!==p.stage).map(s=>`<option>${esc(s)}</option>`).join('')}</select></div>
   <div class="w"><label>What happened?</label><textarea id="ux" placeholder="e.g. Met the MD, he asked for a revised offer with 1-hour backup…"></textarea></div><div class="w"><label>Capacity (change only if revised)</label><div id="ucap">${capInputs(p,p)}</div></div><div class="w"><label>Next step (optional)</label><input id="un" placeholder="e.g. Send revised offer by Thursday"></div><div class="w"><label>Attach meeting photos / notes (optional, images are saved as PDF)</label><input type="file" id="ufl" multiple></div></div>
   <div class="ar"><small>Earlier updates are never overwritten — each entry is added to the history.</small><button class="btn p" id="ua">Add update</button></div></details>
   <div class="tj"><div>Started<b>${fd((us.find(u=>u.date)||{}).date)}</b></div><div>Latest<b>${fd(([...us].reverse().find(u=>u.date)||{}).date)}</b></div><div>Entries<b>${us.length}</b></div></div><div class="tlh"><b>Update history</b><span>${us.length} entr${us.length>1?'ies':'y'} · oldest → newest</span></div>`+
