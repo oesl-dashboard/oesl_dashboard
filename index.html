@@ -369,7 +369,7 @@ div:has(>#flk),#flk,#fvk,#fpc{display:none!important}</style><style>#dfoot #canc
    <div class="grid"><div class="card c12"><h2>Latest updates across projects</h2><div class="sub">Click to open the project</div><div class="feed" id="act"></div></div></div>
   </section>
  <section id="v-files" class="hide"><div class="pb"><span class="led"></span><b>FILES &amp; MEETINGS</b><small>Site survey reports, quotations, meeting photos</small><i class="wvh"></i></div><div class="card" style="margin-bottom:14px"><h2>Upload files</h2><div class="sub">Meeting photos, notes, quotations, drawings. Anyone with edit access can upload; everyone sees the files. Images are saved as PDF automatically. Click any file to open it.</div><div class="f2"><select id="fvp"></select><select id="fvk"></select><input type="file" id="fvf" multiple><button class="btn p" id="fvu">Save</button></div></div><div class="card" style="margin-bottom:14px"><div class="f2"><b>Show</b><select id="fvc"></select><select id="fvt"></select><span id="fcount"></span></div><div class="sub" id="stg" style="margin:8px 0 0"></div><div class="f2" id="dirui" style="margin-top:10px"></div></div><div id="flist"></div></section>
- <section id="v-register" class="hide"><div class="pb"><span class="led"></span><b>PROJECT REGISTER</b><small>Live project database · click a row to open</small><i class="wvh"></i></div><div class="rt"><label>Group by <select id="grp"><option value="">No grouping</option><option value="stage">Stage</option><option value="type">Type</option><option value="pri">Priority</option><option value="year">Year</option><option value="dist">District</option></select></label><button class="fbtn" id="csvf">⤓ Download this filtered list (CSV)</button></div><div class="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div></section>
+ <section id="v-register" class="hide"><div class="pb"><span class="led"></span><b>PROJECT REGISTER</b><small>Live project database · click a row to open</small><i class="wvh"></i></div><div class="rt"><label>Group by <select id="grp"><option value="">No grouping</option><option value="stage">Stage</option><option value="type">Type</option><option value="pri">Priority</option><option value="date">Date (first entry)</option><option value="year">Year</option><option value="dist">District</option></select></label><button class="fbtn" id="csvf">⤓ Download this filtered list (CSV)</button></div><div class="tw"><table id="tbl"><thead></thead><tbody></tbody></table></div></section>
  <div class="note"><b>Shared online</b>: everyone with access to the private data repository sees the same projects, update history and uploaded files. Changes from others appear within about 30 seconds. Use <b>Export / Backup</b> for a safe copy (JSON) or CSV for Excel. The JSON backup stores the file list only, not the file contents.</div>
 </main>
 <div class="ov" id="ov"></div>
@@ -521,11 +521,15 @@ $$('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;$$('nav button').for
 const tip=$('#tip');const tp=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+12,innerWidth-250)+'px';tip.style.top=e.clientY+12+'px'};document.addEventListener('mouseout',e=>{if(!e.relatedTarget)tip.style.opacity=0});
 /* ---------- filters ---------- */
 const FD=()=>({q:'',stage:new Set(),type:new Set(),pri:new Set(),year:new Set(),dist:new Set(),acMin:'',acMax:'',kwhMin:'',kwhMax:'',upd:'',from:'',to:'',files:false,noContact:false,noMap:false,noNext:false});
-let F=FD(),view='overview',sort={k:'sn',d:1},grp='',fopen=window.innerWidth>900;const GC=new Set();
+let F=FD(),view='overview',sort={k:'sn',d:1},grp='date',fopen=window.innerWidth>900;const GC=new Set();
 const PL=v=>v==='—'?'None':v;
 const distList=()=>{const c={};S.projects.forEach(p=>{const d=p.dist||'Not specified';c[d]=(c[d]||0)+1});return Object.keys(c).sort((a,b)=>(a==='Not specified')-(b==='Not specified')||c[b]-c[a]||a.localeCompare(b))};
 const yearList=()=>[...new Set(S.projects.map(p=>String(p.year)).filter(y=>y&&y!=='undefined'&&y!=='null'))].sort();
 const GRP={stage:{l:'Stage',v:()=>STAGES,g:p=>p.stage,c:v=>`var(--c${sIdx[v]})`},type:{l:'Type',v:()=>TYPES,g:p=>p.type,c:v=>({Solar:'var(--t-solar)',BESS:'var(--t-bess)',SESS:'var(--t-both)',SVG:'var(--t-svg)',Microgrid:'var(--t-mg)'})[v]},pri:{l:'Priority',v:()=>PRIS,g:p=>p.pri,t:PL,c:v=>({High:'#22c55e',Medium:'#38bdf8',Low:'#94a3b8'})[v]||'#cbd5e1'},year:{l:'Year',v:yearList,g:p=>String(p.year)},dist:{l:'District',v:distList,g:p=>p.dist||'Not specified'}};
+const startDate=p=>tlAll(p).map(u=>u.date).filter(Boolean).sort()[0]||null;
+const serials=()=>{const m=new Map();[...S.projects].sort((a,b)=>(startDate(a)||'9999').localeCompare(startDate(b)||'9999')||a.sn-b.sn).forEach((p,i)=>m.set(p,i+1));return m};
+GRP.date={l:'Date',v:()=>[...new Set(S.projects.map(p=>(startDate(p)||'').slice(0,4)||'No date'))].sort((a,b)=>a==='No date'?1:b==='No date'?-1:a.localeCompare(b)),g:p=>(startDate(p)||'').slice(0,4)||'No date'};
+let SER=new Map();
 const daysAgo=d=>d?Math.floor((Date.now()-new Date(d+'T00:00:00'))/864e5):null;
 const hasContact=p=>!!(p.cname||p.phone||p.email||p.contact);
 const rngOk=(v,lo,hi)=>(lo===''||(+v||0)>=+lo)&&(hi===''||(+v||0)<=+hi);
@@ -565,7 +569,7 @@ function clearAll(){F=FD();syncInputs();render()}
   const x=e.target.closest('[data-x]');if(x){const a=activeList()[+x.dataset.x];if(a.g)F[a.g].delete(a.v);else a.k.forEach(k=>{F[k]=FD()[k]});syncInputs();render();return}
   if(e.target.closest('#fclr'))clearAll()});
  $$('.jump button').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.j).scrollIntoView({behavior:'smooth',block:'start'}));
- $('#grp').onchange=e=>{grp=e.target.value;GC.clear();render()};
+ $('#grp').value=grp;$('#grp').onchange=e=>{grp=e.target.value;GC.clear();render()};
  $('#csvf').onclick=()=>dl(`OESL_filtered_${today()}.csv`,'text/csv;charset=utf-8',csvText(list()));
 })();
 function fbarRender(all){const act=activeList();
@@ -604,13 +608,13 @@ function overview(all,fs,act){const hold=all.filter(p=>p.stage===STAGES[5]);
  $('#act').innerHTML=feed.length?feed.slice(0,8).map(([p,u])=>{const i=utI[u.type]??6;return `<div class="a" data-id="${p.sn}"><div class="ic ty${UT[i][2]}">${UT[i][1]}</div><div><b>${av(p,18)}${esc(p.name)}</b><p>${esc(u.to?`Stage: ${u.from} → ${u.to}. `:'')}${esc(u.text)}</p><time>${fd(u.date)} · ${esc(u.type)}</time></div></div>`}).join(''):'<div class="empty">No updates logged yet. Open any project and add your first update — it will appear here.</div>';
  $$('.feed .a').forEach(e=>e.onclick=()=>edit(+e.dataset.id));svgCard();sessCard(all);welcome(all,act)}
 const COLS=[['sn','#'],['name','Project'],['stage','Stage'],['type','Type'],['pri','Priority'],['dist','District'],['ac','AC kW'],['dc','DC kWp'],['bkwh','BESS kWh'],['_lu','Last update'],['_n','Updates'],['next','Next step']];
-const sv=(p,k)=>k==='_lu'?lastDate(p):k==='_n'?p.updates.length:p[k];
-function table(rows){const k=sort.k;
+const sv=(p,k)=>k==='sn'?SER.get(p):k==='_lu'?lastDate(p):k==='_n'?p.updates.length:p[k];
+function table(rows){const k=sort.k;SER=serials();
  rows=[...rows].sort((a,b)=>{let x=sv(a,k),y=sv(b,k);if(k==='stage'){x=sIdx[x];y=sIdx[y]}if(x==null||x==='')return 1;if(y==null||y==='')return -1;return(x>y?1:x<y?-1:0)*sort.d});
  const G=grp&&GRP[grp];if(G){const o=G.v();rows.sort((a,b)=>o.indexOf(G.g(a))-o.indexOf(G.g(b)))}
  $('#tbl thead').innerHTML='<tr>'+COLS.map(([k,l])=>`<th data-k="${k}">${l}${sort.k===k?(sort.d>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
  $$('#tbl th').forEach(t=>t.onclick=()=>{sort={k:t.dataset.k,d:sort.k===t.dataset.k?-sort.d:1};render()});
- const row=p=>`<tr class="m" data-id="${p.sn}"><td>${p.sn}</td><td>${av(p,20)}<b>${esc(p.name)}</b></td><td>${chip(p.stage)}</td><td>${esc(p.type)}</td><td><i class="dot p-${esc(p.pri)}"></i>${esc(p.pri)}</td><td>${esc(p.dist)}</td><td class="num">${fmt(p.ac)}</td><td class="num">${fmt(p.dc,2)}</td><td class="num">${fmt(p.bkwh)}</td><td class="num">${fd(lastDate(p))}</td><td class="num">${p.updates.length}</td><td>${esc(p.next)}</td></tr>`;
+ const row=p=>`<tr class="m" data-id="${p.sn}"><td>${SER.get(p)}</td><td>${av(p,20)}<b>${esc(p.name)}</b></td><td>${chip(p.stage)}</td><td>${esc(p.type)}</td><td><i class="dot p-${esc(p.pri)}"></i>${esc(p.pri)}</td><td>${esc(p.dist)}</td><td class="num">${fmt(p.ac)}</td><td class="num">${fmt(p.dc,2)}</td><td class="num">${fmt(p.bkwh)}</td><td class="num">${fd(lastDate(p))}</td><td class="num">${p.updates.length}</td><td>${esc(p.next)}</td></tr>`;
  let h='';
  if(G){const gs=[];rows.forEach(p=>{const v=G.g(p);let g=gs[gs.length-1];if(!g||g.v!==v){g={v,r:[]};gs.push(g)}g.r.push(p)});
   h=gs.map(g=>{const open=!GC.has(g.v);return `<tr class="gh" data-g="${esc(g.v)}"><td colspan="${COLS.length}"><span class="car">${open?'▾':'▸'}</span> <b>${esc(G.t?G.t(g.v):g.v)}</b> · ${g.r.length} project${g.r.length>1?'s':''} · ${fmt(sum(g.r,'ac')/1000)} MW AC · ${fmt(sum(g.r,'bkwh')/1000)} MWh BESS</td></tr>`+(open?g.r.map(row).join(''):'')}).join('')}
