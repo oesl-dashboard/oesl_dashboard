@@ -338,8 +338,9 @@ div:has(>#flk),#flk,#fvk,#fpc{display:none!important}</style><style>#dfoot #canc
 #tdc .tkp b{display:block;font-size:22px;color:#ffd27a}
 #tdc #tadd{background:#ffd27a;color:#3a0d10;border:0;border-radius:10px;padding:11px 18px;font:700 14px inherit;font-family:inherit;cursor:pointer}
 #tdc .tgr{display:grid;gap:14px;padding:16px;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr))}
-#tdc .tc{--k:#15803d;display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface2);cursor:pointer}
-#tdc .tc.hot{--k:#dc2626}#tdc .tc.warm{--k:#d97706}#tdc .tc.sent{--k:#2563eb}#tdc .tc.off{--k:#64748b}
+#tdc .s0{--k:#d97706}#tdc .s1{--k:#2563eb}#tdc .s2{--k:#7c3aed}#tdc .s3{--k:#15803d}#tdc .s4{--k:#dc2626}#tdc .s5{--k:#64748b}
+#tdc .tlg{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 0}#tdc .tlg span{background:var(--k);color:#fff;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700}
+#tdc .tc{display:flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface2);cursor:pointer}
 #tdc .tc:hover,#tdc .tc:focus-visible{border-color:var(--k);box-shadow:0 0 0 2px var(--k)}
 #tdc .tcd{flex:0 0 108px;background:var(--k);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px}
 #tdc .tcd b{font-size:40px;line-height:1}#tdc .tcd span{font-size:12px;font-weight:700;margin-top:6px}
@@ -1200,14 +1201,19 @@ async function projectWord(p){try{await lib('https://cdn.jsdelivr.net/npm/docx@8
 /* ---------- tender projects ---------- */
 {const ST=['Preparing','Submitted','Under evaluation','Awarded','Not awarded','Cancelled'];
 FLD.push(['_s','Tender'],['tender','Tender project?','sel:No,Yes'],['tid','Tender ID / reference','text'],['tauth','Tendering authority','text'],['tdl','Submission deadline','date'],['tstat','Tender status','sel:'+ST],['tsec','Tender security (BDT)','num']);
-const sync=()=>{const on=$('#dr [data-k=tender]').value==='Yes';['tid','tauth','tdl','tstat','tsec'].forEach(k=>$('#dr [data-k='+k+']').parentElement.classList.toggle('hide',!on))};
-const eT=edit;edit=function(id,t){eT(id,t);sync();$('#dr [data-k=tender]').onchange=sync};
+const F1=k=>$('#dr [data-k='+k+']');
+const tsOf=p=>(!p.tstat||p.tstat===ST[0])&&(p.stage===STAGES[4]||p.stage===STAGES[6])?(p.stage===STAGES[4]?'Awarded':'Not awarded'):p.tstat||ST[0];
+const toStage=()=>{if(F1('tender').value==='Yes')F1('stage').value=STAGES[[1,2,2,4,6,5][ST.indexOf(F1('tstat').value)]]};
+const sync=()=>{const on=F1('tender').value==='Yes';['tid','tauth','tdl','tstat','tsec'].forEach(k=>F1(k).parentElement.classList.toggle('hide',!on));F1('stage').parentElement.classList.toggle('hide',on);toStage()};
+const eT=edit;edit=function(id,t){eT(id,t);const box=k=>F1(k).parentElement,head=box('tender').previousElementSibling;
+ let at=box('name');[head,...['tender','tstat','tid','tauth','tdl','tsec'].map(box)].forEach(n=>{at.after(n);at=n});
+ if(cur&&cur.tender==='Yes')F1('tstat').value=tsOf(cur);sync();F1('tender').onchange=sync;F1('tstat').onchange=toStage};
 const days=d=>Math.round((Date.parse(d)-Date.parse(today()))/864e5);
 function tenders(){const el=$('#tdc');if(!el)return;const r=list().filter(p=>p.tender==='Yes').sort((a,b)=>(a.tdl||'9999').localeCompare(b.tdl||'9999'));
- const st=p=>p.tstat||ST[0],open=r.filter(p=>st(p)==='Preparing'&&p.tdl&&days(p.tdl)>=0),sec=r.reduce((t,p)=>t+(+p.tsec||0),0),bdt=v=>v?'৳ '+(+v).toLocaleString('en-IN'):'–';
+ const st=tsOf,open=r.filter(p=>st(p)==='Preparing'&&p.tdl&&days(p.tdl)>=0),sec=r.reduce((t,p)=>t+(+p.tsec||0),0),bdt=v=>v?'৳ '+(+v).toLocaleString('en-IN'):'–';
  const card=p=>{const s=st(p),n=p.tdl?days(p.tdl):null,prep=s==='Preparing';
   const step={'Preparing':0,'Submitted':1,'Under evaluation':2,'Awarded':3,'Not awarded':3,'Cancelled':3}[s]||0;
-  const tone=s==='Awarded'?'win':(s==='Not awarded'||s==='Cancelled')?'off':!prep?'sent':n===null?'off':n<=7?'hot':n<=21?'warm':'ok';
+  const tone='s'+ST.indexOf(s);
   const big=!prep?(s==='Awarded'?'✓':s==='Submitted'||s==='Under evaluation'?'⏳':'✕'):n===null?'?':Math.abs(n);
   const lab=!prep?s:n===null?'No deadline set':n<0?'days overdue':n===0?'Due today':n===1?'day left':'days left';
   return `<div class="tc ${tone}" data-id="${p.sn}" tabindex="0" role="button"><div class="tcd"><b>${big}</b><span>${esc(lab)}</span></div>
@@ -1216,7 +1222,7 @@ function tenders(){const el=$('#tdc');if(!el)return;const r=list().filter(p=>p.t
   <div class="tst">${['Preparing','Submitted','Evaluation',step===3?s:'Result'].map((x,i)=>`<span class="${i<=step?'on':''}">${esc(x)}</span>`).join('')}</div></div></div>`};
  el.innerHTML=`<div class="thd"><div><h2>Tender projects (${r.length})</h2><p>Bids and deadlines, nearest first</p></div>
   <div class="tkp"><div><b>${open.length}</b>being prepared</div><div><b>${open.filter(p=>days(p.tdl)<=7).length}</b>due in 7 days</div><div><b>${bdt(sec)}</b>total security</div></div>
-  <button id="tadd">＋ Add tender</button></div>`+(r.length?`<div class="tgr">${r.map(card).join('')}</div>`:'<div class="empty">No tender projects yet. Add one, or open a project and set “Tender project?” to Yes in Details.</div>');
+  <button id="tadd">＋ Add tender</button></div>`+(r.length?`<div class="tlg">${ST.map((x,i)=>`<span class="s${i}">${x} <b>${r.filter(p=>st(p)===x).length}</b></span>`).join('')}</div><div class="tgr">${r.map(card).join('')}</div>`:'<div class="empty">No tender projects yet. Add one, or open a project and set “Tender project?” to Yes in Details.</div>');
  $('#tadd').onclick=()=>{edit(null);const x=$('#dr [data-k=tender]');x.value='Yes';sync()};
  el.querySelectorAll('.tc').forEach(x=>{x.onclick=()=>edit(+x.dataset.id,'dt');x.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click()}}})}
 const rT=render;render=function(...a){const v=rT(...a);tenders();return v}}
