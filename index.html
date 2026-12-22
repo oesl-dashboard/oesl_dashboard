@@ -732,13 +732,13 @@ const attOf=(p,u)=>{const us=tlAll(p),f0=us.find(x=>x.date&&x.date===u.date),fir
 document.addEventListener('click',e=>{const r=e.target.closest('[data-f]');if(!r)return;const p=S.projects.find(x=>x.sn==r.dataset.p),m=p&&(p.files||[]).find(x=>x.id===r.dataset.f);if(!m)return;
  if(e.target.closest('[data-x]')){if(confirm('Delete this file?')){p.files=p.files.filter(x=>x!==m);delFile(m);persist('File deleted');if(cur){head();timeline();filesPane()}render()}}else openF(m)});
 function filesPane(){const p=cur,el=$('#p-fl');if(!p||isNew){el.innerHTML='<div class="empty">Save the project first, then add logo and files.</div>';return}
- const fl=p.files||[],keepFue=(document.getElementById('fue')||{}).value;el.innerHTML=` <div class="comp"><h4>＋ Upload files</h4><div class="g"><div class="w2"><label>Files (images are saved as PDF automatically)</label><input type="file" id="fli" multiple></div><div class="w2"><label>Add files to</label><select id="fue">${fueOpts(p,keepFue)}</select></div><div><label>Category</label><select id="flk">${FK.map(k=>`<option>${k}</option>`).join('')}</select></div></div><div class="ar"><button class="btn p" id="flu">Save</button></div></div>
+ const fl=p.files||[],keepFue=(document.getElementById('fue')||{}).value;el.innerHTML=` <div class="comp"><h4>＋ Upload files</h4><div class="g"><div class="w2"><label>Files (images are saved as PDF automatically)</label><input type="file" id="fli" multiple></div><div class="w2"><label>Add files to</label><select id="fue">${fueOpts(p,keepFue)}</select></div><div><label>Category</label><select id="flk">${FK.map(k=>`<option>${k}</option>`).join('')}</select></div></div></div>
  `;
  const gen=fl.filter(m=>!(m.uid&&tlAll(p).some(x=>x.id===m.uid)));
  el.insertAdjacentHTML('beforeend',`<div class="tlh" style="margin-top:22px"><b>General files (${gen.length})</b><span>not attached to a particular update</span></div>`+(gen.map((m,i)=>fRow(p,m).replace('<b>','<b>'+(i+1)+'. ')).join('')||'<div class="empty">No general files yet.</div>'));
  
  
- $('#flu').onclick=async()=>{const fs=[...$('#fli').files];if(!fs.length){toast('Choose files first');return}await saveFiles(p,fs,{kind:$('#flk').value,date:fdate,uid:fuid()});toast(fs.length+' file(s) saved');head();filesPane();render()}}
+ }
 function filesView(all){const sp=$('#fvp'),v=sp.value;sp.innerHTML=all.map(p=>`<option value="${p.sn}">${esc(p.name)}</option>`).join('')||'<option value="">No project matches the filters</option>';if(v&&[...sp.options].some(o=>o.value===v))sp.value=v;
  if(!$('#fvk').options.length){$('#fvk').innerHTML=FK.map(k=>`<option>${k}</option>`).join('');$('#fvc').innerHTML='<option value="">All categories</option>'+FKF.map(k=>`<option>${k}</option>`).join('');$('#fvt').innerHTML='<option value="">All formats</option><option value="photo">Photos</option><option value="pdf">PDF documents</option><option value="other">Other files</option>'}
  const fc=$('#fvc').value,ft=$('#fvt').value,mf=m=>(!fc||kd(m)===fc)&&(!ft||(ft==='photo'?m.img:ft==='pdf'?m.pdf&&!m.img:!m.pdf));
