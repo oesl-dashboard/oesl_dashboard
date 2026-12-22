@@ -526,7 +526,7 @@ const PL=v=>v==='—'?'None':v;
 const distList=()=>{const c={};S.projects.forEach(p=>{const d=p.dist||'Not specified';c[d]=(c[d]||0)+1});return Object.keys(c).sort((a,b)=>(a==='Not specified')-(b==='Not specified')||c[b]-c[a]||a.localeCompare(b))};
 const yearList=()=>[...new Set(S.projects.map(p=>String(p.year)).filter(y=>y&&y!=='undefined'&&y!=='null'))].sort();
 const GRP={stage:{l:'Stage',v:()=>STAGES,g:p=>p.stage,c:v=>`var(--c${sIdx[v]})`},type:{l:'Type',v:()=>TYPES,g:p=>p.type,c:v=>({Solar:'var(--t-solar)',BESS:'var(--t-bess)',SESS:'var(--t-both)',SVG:'var(--t-svg)',Microgrid:'var(--t-mg)'})[v]},pri:{l:'Priority',v:()=>PRIS,g:p=>p.pri,t:PL,c:v=>({High:'#22c55e',Medium:'#38bdf8',Low:'#94a3b8'})[v]||'#cbd5e1'},year:{l:'Year',v:yearList,g:p=>String(p.year)},dist:{l:'District',v:distList,g:p=>p.dist||'Not specified'}};
-const startDate=p=>tlAll(p).map(u=>u.date).filter(Boolean).sort()[0]||null;
+const startDate=p=>{let d=SD.get(p);if(d===undefined){d=tlAll(p).map(u=>u.date).filter(Boolean).sort()[0]||null;SD.set(p,d)}return d};
 const serials=()=>{const m=new Map();[...S.projects].sort((a,b)=>(startDate(a)||'9999').localeCompare(startDate(b)||'9999')||a.sn-b.sn).forEach((p,i)=>m.set(p,i+1));return m};
 GRP.date={l:'Date',v:()=>[...new Set(S.projects.map(p=>(startDate(p)||'').slice(0,4)||'No date'))].sort((a,b)=>a==='No date'?1:b==='No date'?-1:a.localeCompare(b)),g:p=>(startDate(p)||'').slice(0,4)||'No date'};
 let SER=new Map();
@@ -540,7 +540,10 @@ const PRED={
  upd:p=>{if(!F.upd)return true;const d=daysAgo(lastDate(p));return F.upd==='7'?d!=null&&d<=7:F.upd==='30'?d!=null&&d<=30:F.upd==='old30'?d==null||d>30:F.upd==='old60'?d==null||d>60:d==null},
  sub:p=>(!F.from||(p.latest&&p.latest>=F.from))&&(!F.to||(p.latest&&p.latest<=F.to)),
  flags:p=>(!F.files||(p.files||[]).length>0)&&(!F.noContact||!hasContact(p))&&(!F.noMap||!coords(p))&&(!F.noNext||!String(p.next||'').trim())};
-const list=skip=>S.projects.filter(p=>{for(const k in PRED){if(k!==skip&&!PRED[k](p))return false}return !F.q||JSON.stringify({...p,logo:0,files:(p.files||[]).map(f=>f.name)}).toLowerCase().includes(F.q)});
+let HC=new WeakMap(),SD=new WeakMap();
+const hay=p=>{let h=HC.get(p);if(h===undefined){h=JSON.stringify({...p,logo:0,files:(p.files||[]).map(f=>f.name)}).toLowerCase();HC.set(p,h)}return h};
+const deb=(()=>{let t;return()=>{clearTimeout(t);t=setTimeout(render,140)}})();
+const list=skip=>S.projects.filter(p=>{for(const k in PRED){if(k!==skip&&!PRED[k](p))return false}return !F.q||hay(p).includes(F.q)});
 const UPDL={'7':'within 7 days','30':'within 30 days',old30:'no update for 30+ days',old60:'no update for 60+ days',never:'never updated'};
 const GKEYS=['stage','type','pri','year','dist'];
 const activeList=()=>{const a=[];GKEYS.forEach(g=>F[g].forEach(v=>a.push({g,v,t:GRP[g].l+': '+(GRP[g].t?GRP[g].t(v):v)})));
@@ -562,8 +565,8 @@ function clearAll(){F=FD();syncInputs();render()}
  <div class="fg"><h5>Last update</h5><select id="f-upd"><option value="">Any time</option><option value="7">Within 7 days</option><option value="30">Within 30 days</option><option value="old30">No update for 30+ days</option><option value="old60">No update for 60+ days</option><option value="never">Never updated</option></select><h5 style="margin-top:12px">Latest quotation submitted</h5><div class="rg"><input type="date" id="f-from"><span>–</span><input type="date" id="f-to"></div></div>
  <div class="fg"><h5>Data check</h5><div class="ck"><label><input type="checkbox" id="f-files"> Has uploaded files</label><label><input type="checkbox" id="f-noContact"> Missing contact person</label><label><input type="checkbox" id="f-noMap"> Missing map location</label><label><input type="checkbox" id="f-noNext"> Missing next step</label></div></div>`;
  $('#qv').innerHTML=QV.map(([l],i)=>`<button class="opt qvb" data-i="${i}">${l}</button>`).join('');
- INP.forEach(k=>{const e=$('#f-'+k);e.oninput=e.onchange=()=>{F[k]=e.value;render()}});CHK.forEach(k=>{$('#f-'+k).onchange=e=>{F[k]=e.target.checked;render()}});
- $('#q').oninput=e=>{F.q=e.target.value.toLowerCase();render()};$('#reset').onclick=clearAll;$('#ftog').onclick=()=>{fopen=!fopen;render()};
+ INP.forEach(k=>{const e=$('#f-'+k);e.onchange=()=>{F[k]=e.value;render()};e.oninput=()=>{F[k]=e.value;deb()}});CHK.forEach(k=>{$('#f-'+k).onchange=e=>{F[k]=e.target.checked;render()}});
+ $('#q').oninput=e=>{F.q=e.target.value.toLowerCase();deb()};$('#reset').onclick=clearAll;$('#ftog').onclick=()=>{fopen=!fopen;render()};
  $('#fbar').addEventListener('click',e=>{const o=e.target.closest('.opt[data-g]');if(o){toggleF(o.dataset.g,o.dataset.v);return}
   const qv=e.target.closest('.qvb');if(qv){const q=F.q;F=preF(QV[+qv.dataset.i][1]);F.q=q;syncInputs();render();return}
   const x=e.target.closest('[data-x]');if(x){const a=activeList()[+x.dataset.x];if(a.g)F[a.g].delete(a.v);else a.k.forEach(k=>{F[k]=FD()[k]});syncInputs();render();return}
@@ -611,7 +614,7 @@ const COLS=[['sn','#'],['name','Project'],['stage','Stage'],['type','Type'],['pr
 const sv=(p,k)=>k==='sn'?SER.get(p):k==='_lu'?lastDate(p):k==='_n'?p.updates.length:p[k];
 function table(rows){const k=sort.k;SER=serials();
  rows=[...rows].sort((a,b)=>{let x=sv(a,k),y=sv(b,k);if(k==='stage'){x=sIdx[x];y=sIdx[y]}if(x==null||x==='')return 1;if(y==null||y==='')return -1;return(x>y?1:x<y?-1:0)*sort.d});
- const G=grp&&GRP[grp];if(G){const o=G.v();rows.sort((a,b)=>o.indexOf(G.g(a))-o.indexOf(G.g(b)))}
+ const G=grp&&GRP[grp];if(G){const o=G.v(),gi=new Map(rows.map(p=>[p,o.indexOf(G.g(p))]));rows.sort((a,b)=>gi.get(a)-gi.get(b))}
  $('#tbl thead').innerHTML='<tr>'+COLS.map(([k,l])=>`<th data-k="${k}">${l}${sort.k===k?(sort.d>0?' ▲':' ▼'):''}</th>`).join('')+'</tr>';
  $$('#tbl th').forEach(t=>t.onclick=()=>{sort={k:t.dataset.k,d:sort.k===t.dataset.k?-sort.d:1};render()});
  const row=p=>`<tr class="m" data-id="${p.sn}"><td>${SER.get(p)}</td><td>${av(p,20)}<b>${esc(p.name)}</b></td><td>${chip(p.stage)}</td><td>${esc(p.type)}</td><td><i class="dot p-${esc(p.pri)}"></i>${esc(p.pri)}</td><td>${esc(p.dist)}</td><td class="num">${fmt(p.ac)}</td><td class="num">${fmt(p.dc,2)}</td><td class="num">${fmt(p.bkwh)}</td><td class="num">${fd(lastDate(p))}</td><td class="num">${p.updates.length}</td><td>${esc(p.next)}</td></tr>`;
@@ -912,14 +915,14 @@ function extra(){const all=list();
  $('#mx').innerHTML=`<div style="overflow-x:auto"><table class="mt2"><thead><tr><th>Type</th>${STAGES.map(s=>`<th>${s}</th>`).join('')}<th>Total</th><th>AC MW</th><th>BESS MWh</th></tr></thead><tbody>${TYPES.map((t,i)=>{const a=all.filter(p=>p.type===t);return `<tr><th><i style="background:${TC[i]}"></i>${t}</th>${grid[i].map((n,j)=>`<td>${n?`<button data-t="${i}" data-s="${j}" style="background:color-mix(in srgb,${TC[i]} ${12+n/top*38}%,transparent)">${n}</button>`:'·'}</td>`).join('')}<td><b>${a.length}</b></td><td>${mw(a)}</td><td>${mwh(a)}</td></tr>`}).join('')}
  <tr><th>Total</th>${STAGES.map((s,j)=>`<td><b>${add(grid.map(r=>r[j]))}</b></td>`).join('')}<td><b>${all.length}</b></td><td><b>${mw(all)}</b></td><td><b>${mwh(all)}</b></td></tr></tbody></table></div>`;
  $$('#mx button').forEach(b=>b.onclick=()=>{F.type=new Set([TYPES[+b.dataset.t]]);F.stage=new Set([STAGES[+b.dataset.s]]);view='register';$$('nav button').forEach(x=>x.classList.toggle('on',x.dataset.v==='register'));render()})}
-const render0=render;render=function(...a){const r=render0(...a);extra();return r};render()}
+const render0=render;render=function(...a){const r=render0(...a);extra();return r}}
 
 /* uploads: no duplicates, instant progress; deleted files stay deleted; no category */
 {FK.splice(FK.indexOf('Other'),1);FK.unshift('Other');
 const TK='oesl_deleted_files';let dead;try{dead=new Set(JSON.parse(localStorage.getItem(TK)||'[]'))}catch(e){dead=new Set}
 const delFile0=delFile;delFile=function(m){dead.add(m.id);try{localStorage.setItem(TK,JSON.stringify([...dead].slice(-500)))}catch(e){}return delFile0(m)};
 let busyUp=0;
-const persist0=persist;persist=function(msg){if(later){later=null;ETAG=null}persist0(msg)};
+const persist0=persist;persist=function(msg){HC=new WeakMap();SD=new WeakMap();if(later){later=null;ETAG=null}persist0(msg)};
 const applyData0=applyData;applyData=function(o){if(loaded&&(busyUp||pend)){ETAG=null;return}
  applyData0(o);let n=0;S.projects.forEach(p=>{if(!p.files)return;const k=p.files.filter(m=>!dead.has(m.id));n+=p.files.length-k.length;p.files=k});if(n&&GH&&GH.write){persist();render()}};
 const box=document.createElement('div');box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99;width:min(320px,calc(100vw - 32px));max-height:40vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;font-size:12.5px;display:none';document.body.append(box);
@@ -1078,7 +1081,7 @@ const fr=fbarRender;fbarRender=function(all){fr(all);if(synced())$$('#qv .qvb').
  t0(g,v)}}
 
 /* "Solar + BESS" is no longer a type: such projects count as Solar */
-{const r0=render;render=function(...a){S.projects.forEach(p=>{if(p.type==='Solar + BESS')p.type='Solar';recapProject(p)});return r0(...a)};render()}
+{const r0=render;render=function(...a){S.projects.forEach(p=>{if(p.type==='Solar + BESS')p.type='Solar';recapProject(p)});return r0(...a)}}
 
 /* fields follow the selected type */
 {fsync=function(){const t=$('#dr [data-k=type]').value,show={Solar:['ac','dc'],BESS:['bkw','bkwh'],SESS:['bkw','bkwh'],SVG:['svgk','skw','skwh']}[t]||[];
@@ -1177,5 +1180,13 @@ function tenders(){const el=$('#tdc');if(!el)return;const r=list().filter(p=>p.t
  el.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Tender projects (${r.length})</h2><button class="btn p" id="tadd">＋ Add tender</button></div>`+(r.length?`<div style="overflow-x:auto"><table class="mt2"><thead><tr><th>Project</th><th>Tender ID</th><th>Authority</th><th>Type</th><th>Deadline</th><th>Status</th></tr></thead><tbody>${r.map(p=>`<tr data-id="${p.sn}" style="cursor:pointer"><th>${esc(p.name)}</th><td>${esc(p.tid||'–')}</td><td>${esc(p.tauth||'–')}</td><td>${esc(p.type)}</td><td>${p.tdl?fd(p.tdl):'–'}${left(p)}</td><td>${esc(p.tstat||ST[0])}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">No tender projects yet. Add one, or open a project and set “Tender project?” to Yes in Details.</div>');
  $('#tadd').onclick=()=>{edit(null);const x=$('#dr [data-k=tender]');x.value='Yes';sync()};
  el.querySelectorAll('tr[data-id]').forEach(x=>x.onclick=()=>edit(+x.dataset.id,'dt'))}
-const rT=render;render=function(...a){const v=rT(...a);tenders();return v};render()}
+const rT=render;render=function(...a){const v=rT(...a);tenders();return v}}
+
+/* ---------- tooltip never sticks ---------- */
+{const hide=()=>{tip.style.opacity=0};
+['scroll','wheel','touchstart','touchmove','keydown','blur','resize'].forEach(ev=>window.addEventListener(ev,hide,{capture:true,passive:true}));
+document.addEventListener('mousemove',e=>{if(!e.target.closest||!e.target.closest('.hb'))hide()},{passive:true});
+document.addEventListener('mouseout',e=>{if(e.target.closest&&e.target.closest('.hb')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.hb')))hide()});
+document.addEventListener('visibilitychange',hide);
+const rH=render;render=function(...a){hide();HC=new WeakMap();SD=new WeakMap();return rH(...a)};render()}
 </script></body></html>
