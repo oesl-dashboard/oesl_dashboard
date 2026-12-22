@@ -413,12 +413,15 @@ async function ghErr(r){let m=String(r.status);try{m=(await r.json()).message||m
 const b64=async blob=>{const u=new Uint8Array(await blob.arrayBuffer());let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
 const q=fn=>{const r=busy.then(fn);busy=r.catch(()=>{});return r};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-let lastPut=0;
+let lastPut=0,UPCB=null;
+const xhrPut=(url,body,onp)=>new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('PUT','https://api.github.com'+url);x.setRequestHeader('Authorization','Bearer '+GH.token);x.setRequestHeader('Accept','application/vnd.github+json');x.setRequestHeader('X-GitHub-Api-Version','2022-11-28');x.timeout=300000;
+ x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};x.upload.onload=()=>onp(1);
+ x.onload=()=>{onp(1);res({ok:x.status>=200&&x.status<300,status:x.status,headers:{get:k=>x.getResponseHeader(k)},json:async()=>JSON.parse(x.responseText),text:async()=>x.responseText})};x.onerror=x.ontimeout=()=>rej(new Error('net'));x.send(JSON.stringify(body))});
 async function putFile(path,c,msg){
  for(let a=0;a<7;a++){
   const gap=1200-(Date.now()-lastPut);if(gap>0)await wait(gap);
   const body={message:msg,content:c};if(SHA[path])body.sha=SHA[path];
-  let r;try{r=await ghf(R('/contents/'+encP(path)),{m:'PUT',body})}catch(e){lastPut=Date.now();if(a<6){await wait(2500*(a+1));continue}throw new Error('Network problem while uploading. Check the internet and try again.')}
+  let r;try{r=await(UPCB?xhrPut(R('/contents/'+encP(path)),body,UPCB):ghf(R('/contents/'+encP(path)),{m:'PUT',body}))}catch(e){lastPut=Date.now();if(a<6){await wait(2500*(a+1));continue}throw new Error('Network problem while uploading. Check the internet and try again.')}
   lastPut=Date.now();
   if(r.ok){const j=await r.json();SHA[path]=j.content.sha;ETAG=null;return}
   const ra=+r.headers.get('retry-after')||0;
@@ -926,17 +929,21 @@ const persist0=persist;persist=function(msg){HC=new WeakMap();SD=new WeakMap();i
 const applyData0=applyData;applyData=function(o){if(loaded&&(busyUp||pend)){ETAG=null;return}
  applyData0(o);let n=0;S.projects.forEach(p=>{if(!p.files)return;const k=p.files.filter(m=>!dead.has(m.id));n+=p.files.length-k.length;p.files=k});if(n&&GH&&GH.write){persist();render()}};
 const box=document.createElement('div');box.style.cssText='position:fixed;right:16px;bottom:16px;z-index:99;width:min(320px,calc(100vw - 32px));max-height:40vh;overflow:auto;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:10px 12px;font-size:12.5px;display:none';document.body.append(box);
-const active=new Set;let hideT;
+const active=new Set;let hideT;const UPT={n:0,d:0,f:0};
+const hd=document.createElement('div');hd.style.cssText='font-weight:700;margin-bottom:6px;display:none';box.prepend(hd);
+const paint=()=>{hd.style.display=UPT.n>1?'block':'none';hd.textContent='Uploading file '+Math.min(UPT.d+1,UPT.n)+' of '+UPT.n+' · '+Math.round((UPT.d+UPT.f)/Math.max(UPT.n,1)*100)+'% overall'};
+const mkRow=()=>{const r=document.createElement('div');r.style.cssText='padding:5px 0;border-bottom:1px solid var(--line)';r.innerHTML='<div class="un" style="word-break:break-word"></div><div style="height:6px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden"><i class="ub" style="display:block;height:100%;width:0;background:var(--accent);transition:width .15s"></i></div>';return r};
+const setR=(j,t,pct,c)=>{j.row.querySelector('.un').textContent=t;const b=j.row.querySelector('.ub');b.style.width=pct+'%';if(c)b.style.background=c};
 const saveFiles2=saveFiles;saveFiles=async function(p,fs,o={}){if(!GH||!GH.write)return saveFiles2(p,fs,o);
  const jobs=[];for(const f of fs){const src=f.name+'|'+f.size,key=p.sn+'|'+src;
   if(active.has(key)||(p.files||[]).some(m=>m.src===src||(m.name===f.name&&m.size===f.size))){toast(f.name+' is already in this project (see its date entry in Updates)');continue}
-  active.add(key);const row=document.createElement('div');row.textContent='⏳ Waiting: '+f.name;clearTimeout(hideT);box.append(row);box.style.display='block';jobs.push({f,src,key,row})}
+  active.add(key);const row=mkRow(),j={f,src,key,row};setR(j,'⏳ Waiting: '+f.name,0);clearTimeout(hideT);box.append(row);box.style.display='block';UPT.n++;jobs.push(j);paint()}
  busyUp++;
- try{for(const j of jobs){j.row.textContent='⬆ Uploading: '+j.f.name;window.lastUpErr='';const had=new Set((p.files||[]).map(m=>m.id));
+ try{for(const j of jobs){setR(j,'⚙ Preparing: '+j.f.name,0);UPCB=fr=>{UPT.f=fr;setR(j,(fr>=1?'💾 Saving: ':'⬆ Uploading: ')+j.f.name+' — '+Math.round(fr*100)+'%',fr*100);paint()};paint();window.lastUpErr='';const had=new Set((p.files||[]).map(m=>m.id));
    try{await saveFiles2(p,[j.f],o)}catch(e){}
-   const m=(p.files||[]).find(x=>!had.has(x.id));if(m){m.src=j.src;persist();j.row.textContent='✅ '+j.f.name}else j.row.textContent='❌ Failed: '+j.f.name+(window.lastUpErr?' — '+window.lastUpErr:'');
+   const m=(p.files||[]).find(x=>!had.has(x.id));if(m){m.src=j.src;persist();setR(j,'✅ Uploaded: '+j.f.name+' — 100%',100,'#22c55e')}else setR(j,'❌ Failed: '+j.f.name+(window.lastUpErr?' — '+window.lastUpErr:''),100,'#ef4444');UPCB=null;UPT.d++;UPT.f=0;paint();
    active.delete(j.key);if(cur===p){head();filesPane()}render()}}
- finally{busyUp--;if(!active.size)hideT=setTimeout(()=>{box.innerHTML='';box.style.display='none'},4000)}};
+ finally{busyUp--;if(!active.size)hideT=setTimeout(()=>{box.replaceChildren(hd);box.style.display='none';UPT.n=UPT.d=UPT.f=0;hd.style.display='none'},4000)}};
 window.addEventListener('beforeunload',e=>{if(active.size){e.preventDefault();e.returnValue=''}})}
 
 /* per-file Save button; picked list survives pane redraws */
